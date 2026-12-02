@@ -1,0 +1,18 @@
+# Python 3.12. Exact versions used to produce the reported results (CPU only).
+# PyTorch 2.2.2 is the last release with Intel-Mac (x86_64) wheels; it needs NumPy 1.x, and
+# transformers 5.x needs a newer PyTorch, hence numpy 1.26 and transformers 4.57.
+numpy==1.26.4
+pandas==3.0.6
+scipy==1.17.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+nltk==3.10.4
+torch==2.2.2
+transformers==4.57.6
+tokenizers==0.22.2
+huggingface-hub==0.36.2
+sentence-transformers==5.7.0
+jupytext==1.19.7
+nbconvert==7.17.2
+ipykernel==7.4.0
+pytest==9.2.0
