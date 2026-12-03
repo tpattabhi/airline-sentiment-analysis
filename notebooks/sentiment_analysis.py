@@ -109,7 +109,9 @@ def r4(x):
     if isinstance(x, (list, tuple)):
         return [r4(v) for v in x]
     if isinstance(x, (np.floating, float)):
-        return None if np.isnan(x) else round(float(x), 4)      # NaN -> null (valid JSON)
+        if np.isnan(x):
+            return None                                          # NaN -> null (valid JSON)
+        return float(f"{x:.4g}") if 0 < abs(x) < 1e-3 else round(float(x), 4)   # keep small values (e.g. lr 3e-5)
     if isinstance(x, np.integer):
         return int(x)
     return x
@@ -147,6 +149,16 @@ gold = raw.airline_sentiment_gold.notna().sum()
 summary["gold_labels_raw"] = int(gold)
 summary["retweets_raw"] = int(raw.text.str.startswith("RT ").sum())
 summary["distinct_text_groups"] = int(len(np.unique(text_groups(df.text))))
+summary["gold_reasons_raw"] = int(raw.negativereason_gold.notna().sum())
+summary["text_length_chars_range"] = [int(df.text.str.len().min()), int(df.text.str.len().max())]
+summary["confidence_min"] = float(df.airline_sentiment_confidence.min())
+# Repeated tweet_ids (rows involved, their airlines and dates) for the audit in Section 2.2 of the paper.
+rep_rows = raw[raw.tweet_id.duplicated(keep=False)]
+summary["repeated_id_rows"] = {"rows": int(len(rep_rows)), "airlines": rep_rows.airline.value_counts().to_dict(),
+                               "dates": sorted(rep_rows.tweet_created.dt.strftime("%Y-%m-%d").unique().tolist())}
+# Sentiment mix by airline (Table 3 of the paper).
+summary["sentiment_mix_by_airline"] = (pd.crosstab(df.airline, df.airline_sentiment, normalize="index")
+                                       [LABELS].round(4).to_dict("index"))
 RESULTS["data"] = r4({"accounting": accounting.to_dict("records"), "airline_check": airline_check, **summary})
 pd.Series({k: v for k, v in summary.items() if not isinstance(v, dict)})
 
@@ -264,6 +276,9 @@ candidates = ablation[ablation.variant != "Full, airline handles not masked"]
 CHOSEN_VARIANT = candidates.loc[candidates["mean"].idxmax(), "variant"]
 PREP = VARIANTS[CHOSEN_VARIANT]
 ablation["chosen"] = ablation.variant == CHOSEN_VARIANT
+final_out = TweetPreprocessor(**PREP).transform(examples)
+RESULTS["preprocessing_examples"].append({"step": "final pipeline (chosen variant)",
+                                          **{f"example {i + 1}": t for i, t in enumerate(final_out)}})
 print("Chosen preprocessing:", CHOSEN_VARIANT, PREP)
 ablation.drop(columns="folds")
 

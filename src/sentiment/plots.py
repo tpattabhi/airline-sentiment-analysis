@@ -237,7 +237,9 @@ def training_curves(steps: pd.DataFrame, epochs: pd.DataFrame, lr_gap: pd.DataFr
     ax.plot(e.epoch, e.val_macro_f1, "o-", color="#257de0", linewidth=2, ms=7)
     best = e.loc[e.val_macro_f1.idxmax()]
     ax.annotate(f"chosen: epoch {int(best.epoch)}\n{best.val_macro_f1:.3f}", (best.epoch, best.val_macro_f1),
-                textcoords="offset points", xytext=(14, -4), ha="left", va="top", fontsize=9)
+                textcoords="offset points", xytext=(0, 12), ha="center", va="bottom", fontsize=9)
+    lo_, hi_ = e.val_macro_f1.min(), e.val_macro_f1.max()
+    ax.set_ylim(lo_ - 0.1 * (hi_ - lo_), hi_ + 0.45 * (hi_ - lo_))      # headroom for the label
     ax.set(title="DistilBERT: validation macro-F1", xlabel="Epoch", ylabel="Macro-F1 (validation fold)",
            xticks=e.epoch)
     panel_label(ax, "B")
@@ -289,7 +291,7 @@ def business(shares: pd.DataFrame, reasons: pd.DataFrame, pr: dict):
     for i in range(reasons.shape[0]):
         for j in range(reasons.shape[1]):
             v = reasons.iat[i, j]
-            ax.text(j, i, f"{v:.0%}", ha="center", va="center", fontsize=7.5,
+            ax.text(j, i, f"{v:.0%}", ha="center", va="center", fontsize=9,
                     color="white" if v > reasons.to_numpy().max() * 0.6 else TEXT)
     ax.set_title("Negative reasons (% of each airline's negatives)")
     ax.grid(False)

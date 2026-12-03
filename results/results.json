@@ -76,7 +76,56 @@
   "duplicate_texts_different_tweets": 57,
   "gold_labels_raw": 40,
   "retweets_raw": 4,
-  "distinct_text_groups": 14169
+  "distinct_text_groups": 14169,
+  "gold_reasons_raw": 32,
+  "text_length_chars_range": [
+   12,
+   186
+  ],
+  "confidence_min": 0.335,
+  "repeated_id_rows": {
+   "rows": 310,
+   "airlines": {
+    "American": 310
+   },
+   "dates": [
+    "2015-02-22",
+    "2015-02-23",
+    "2015-02-24"
+   ]
+  },
+  "sentiment_mix_by_airline": {
+   "American": {
+    "negative": 0.7204,
+    "neutral": 0.164,
+    "positive": 0.1156
+   },
+   "JetBlue": {
+    "negative": 0.4298,
+    "neutral": 0.3254,
+    "positive": 0.2448
+   },
+   "Southwest": {
+    "negative": 0.4901,
+    "neutral": 0.2744,
+    "positive": 0.2355
+   },
+   "US Airways": {
+    "negative": 0.7769,
+    "neutral": 0.1308,
+    "positive": 0.0923
+   },
+   "United": {
+    "negative": 0.6889,
+    "neutral": 0.1824,
+    "positive": 0.1287
+   },
+   "Virgin America": {
+    "negative": 0.3591,
+    "neutral": 0.3393,
+    "positive": 0.3016
+   }
+  }
  },
  "split": {
   "n_train": 11573,
@@ -155,6 +204,12 @@
    "example 1": "@user service not NOT_good crew great !",
    "example 2": "@user not NOT_get NOT_bag fail http",
    "example 3": "@user thanks upgrade :) flight sooo smooth"
+  },
+  {
+   "step": "final pipeline (chosen variant)",
+   "example 1": "@user the service was not NOT_good but the crew was great !",
+   "example 2": "@user i did not NOT_get NOT_my NOT_bags again fail http",
+   "example 3": "@user thanks for the upgrade :) flights were sooo smooth"
   }
  ],
  "ablation": {
@@ -373,7 +428,7 @@
   "embedding_dim": 384,
   "embedding_pca_var_2": 0.1326,
   "embedding_pca_var_50": 0.601,
-  "embedding_seconds_train": 0.1171
+  "embedding_seconds_train": 0.1161
  },
  "cv": {
   "table": [
@@ -398,8 +453,8 @@
      ]
     },
     "n_candidates": 16,
-    "search_seconds": 13.4006,
-    "refit_seconds": 0.514
+    "search_seconds": 13.7366,
+    "refit_seconds": 0.5251
    },
    {
     "model": "Logistic regression",
@@ -419,8 +474,8 @@
      "features": "word+char"
     },
     "n_candidates": 36,
-    "search_seconds": 318.9438,
-    "refit_seconds": 6.5256
+    "search_seconds": 325.7329,
+    "refit_seconds": 6.6047
    },
    {
     "model": "Linear SVM",
@@ -440,8 +495,8 @@
      "features": "word+char"
     },
     "n_candidates": 24,
-    "search_seconds": 127.7516,
-    "refit_seconds": 3.182
+    "search_seconds": 126.6456,
+    "refit_seconds": 3.3372
    },
    {
     "model": "LSA + logistic regression",
@@ -461,8 +516,8 @@
      "svd__n_components": 300
     },
     "n_candidates": 12,
-    "search_seconds": 88.6909,
-    "refit_seconds": 4.7483
+    "search_seconds": 91.0717,
+    "refit_seconds": 4.7163
    },
    {
     "model": "Sentence embeddings + logistic regression",
@@ -481,8 +536,8 @@
      "clf__class_weight": null
     },
     "n_candidates": 12,
-    "search_seconds": 13.4823,
-    "refit_seconds": 0.5207
+    "search_seconds": 13.3794,
+    "refit_seconds": 0.5203
    }
   ],
   "best_classical": "Linear SVM",
@@ -857,7 +912,7 @@
    "val_macro_f1_at_chosen_epoch": 0.7757,
    "hyperparameters": {
     "epochs": 4,
-    "lr": 0.0,
+    "lr": 3e-05,
     "batch_size": 32,
     "max_length": 128,
     "warmup": 0.1,
@@ -918,7 +973,7 @@
    "ci_high": 0.0414,
    "a_right_b_wrong": 199,
    "a_wrong_b_right": 126,
-   "mcnemar_p": 0.0001
+   "mcnemar_p": 6.087e-05
   },
   {
    "model_a": "Linear SVM",
@@ -928,7 +983,7 @@
    "ci_high": 0.0514,
    "a_right_b_wrong": 194,
    "a_wrong_b_right": 130,
-   "mcnemar_p": 0.0004
+   "mcnemar_p": 0.0004477
   },
   {
    "model_a": "Logistic regression",
@@ -958,7 +1013,7 @@
    "ci_high": 0.0505,
    "a_right_b_wrong": 203,
    "a_wrong_b_right": 131,
-   "mcnemar_p": 0.0001
+   "mcnemar_p": 9.666e-05
   }
  ],
  "training": {
@@ -1530,5 +1585,5 @@
    "recall": 0.8068
   }
  },
- "runtime_minutes": 22.1
+ "runtime_minutes": 22.2
 }

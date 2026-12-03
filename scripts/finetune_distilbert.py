@@ -113,6 +113,8 @@ def train(args, train_texts, train_y, epochs, eval_sets=None, log_every=20, phas
                                        collator), y)
                     for name, (t, y) in (eval_sets or {}).items()}
 
+    # Weight decay is skipped for biases and the embedding LayerNorm weight. DistilBERT names its other layer
+    # norms sa_layer_norm / output_layer_norm, so their weights are decayed too (as in the reported run).
     no_decay = ("bias", "LayerNorm.weight")
     groups = [{"params": [p for n, p in model.named_parameters() if not n.endswith(no_decay)],
                "weight_decay": args.weight_decay},
