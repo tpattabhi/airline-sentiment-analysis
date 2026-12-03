@@ -109,7 +109,7 @@ def r4(x):
     if isinstance(x, (list, tuple)):
         return [r4(v) for v in x]
     if isinstance(x, (np.floating, float)):
-        return round(float(x), 4)
+        return None if np.isnan(x) else round(float(x), 4)      # NaN -> null (valid JSON)
     if isinstance(x, np.integer):
         return int(x)
     return x
@@ -686,7 +686,7 @@ shares.round(3)
 
 # %%
 RESULTS["runtime_minutes"] = round((time.time() - T0) / 60, 1)
-(RESULTS_DIR / "results.json").write_text(json.dumps(r4(RESULTS), indent=1, default=str))
+(RESULTS_DIR / "results.json").write_text(json.dumps(r4(RESULTS), indent=1, default=str, allow_nan=False))
 cv_table.drop(columns="folds").to_csv(RESULTS_DIR / "cv_results.csv", index=False)
 test_table.to_csv(RESULTS_DIR / "test_metrics.csv", index=False)
 per_class.to_csv(RESULTS_DIR / "test_per_class.csv", index=False)

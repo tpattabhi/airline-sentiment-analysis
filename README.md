@@ -9,7 +9,22 @@ results mean for an airline's customer-care team.
 Written for Case Study Part 1 of *Statistics for AI* (PhDAI-730). The accompanying research paper is submitted
 separately; every number it reports is produced by this repository and saved in `results/results.json`.
 
-<!-- RESULTS-TABLE -->
+## Results at a glance
+
+Test set: 2,894 tweets never used for any choice. Macro-F1 (the mean of the three per-class F1 scores) is the
+primary measure; 95% bootstrap confidence intervals in brackets.
+
+| Model | Features | CV macro-F1 (5 folds) | Test macro-F1 [95% CI] | Test accuracy |
+|---|---|---|---|---|
+| Naive Bayes (complement) | word TF-IDF | 0.738 | 0.737 [0.718, 0.755] | 0.800 |
+| Logistic regression | word + char TF-IDF | 0.769 | 0.775 [0.757, 0.791] | 0.817 |
+| Linear SVM | word + char TF-IDF | 0.774 | 0.772 [0.754, 0.789] | 0.822 |
+| LSA + logistic regression | TF-IDF → 300 SVD components | 0.734 | 0.739 [0.721, 0.758] | 0.806 |
+| Logistic regression | all-MiniLM-L6-v2 sentence embeddings | 0.751 | 0.764 [0.745, 0.782] | 0.822 |
+| DistilBERT, fine-tuned (CPU) | learned | 0.776 (one validation fold) | **0.797 [0.780, 0.814]** | **0.847** |
+
+DistilBERT beats the linear SVM by 0.025 macro-F1 (paired bootstrap 95% CI [0.009, 0.041]; McNemar p < 0.001).
+Neutral tweets are the hardest class for every model. All values: `results/results.json`.
 
 ## Quick start (reproduce everything)
 
@@ -33,19 +48,22 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
 The notebook in the repository is already executed, so all outputs and figures can be read on GitHub without
 running anything.
 
-**Optional: retrain DistilBERT** (about 1.5-3 hours on a laptop CPU; minutes on a GPU-less cloud VM with many
-cores). The notebook reads DistilBERT's saved outputs from `results/distilbert/`, so this step is not needed to
-run the notebook. To reproduce them:
+**Optional: retrain DistilBERT.** Everything in this project, including the transformer, was trained on a laptop
+CPU; no GPU is used or needed. Fine-tuning DistilBERT is the one slow step (96 minutes on the machine below, about 1.5-2 hours on a similar laptop),
+so it lives in a separate script and its outputs are saved in `results/distilbert/`; the notebook reads them, so the
+notebook runs without it. To reproduce them:
 
 ```bash
 python scripts/finetune_distilbert.py --quick   # 2-minute smoke test on 600 tweets; writes nothing
 python scripts/finetune_distilbert.py           # full run; overwrites results/distilbert/
 ```
 
-then re-run the notebook. The script fixes every random seed and uses deterministic algorithms, so the run is
-repeatable on the same hardware and library versions; on different hardware, floating-point differences may
-change a handful of DistilBERT predictions (and therefore the third decimal of its metrics). The classical
-models are exactly reproducible.
+then re-run the notebook. The script saves a checkpoint after every epoch in `.cache/distilbert_ckpt/`; if it is
+interrupted (sleep, power loss, Ctrl-C), running the same command again resumes from the last completed epoch and
+gives the same result as an uninterrupted run (`--restart` starts over). It fixes every random seed and uses
+deterministic algorithms, so a rerun on the same hardware and library versions reproduces the saved outputs; on a
+different CPU, floating-point differences may change a handful of DistilBERT predictions (and therefore the third
+decimal of its metrics). The classical models are exactly reproducible.
 
 Useful settings: `N_JOBS=2 jupyter nbconvert ...` limits parallel cross-validation fits on machines with little
 memory (default: all cores).
@@ -95,7 +113,20 @@ requirements.txt                  direct dependencies (pinned); requirements-loc
 
 ## Where each result in the paper comes from
 
-<!-- PAPER-MAP -->
+| Paper item | Notebook section | Output |
+|---|---|---|
+| Tables 1–3, Figure 1 (data, audit, summary statistics) | §2 | `results.json` → `data`, `split`; `figures/fig1_data_overview.png` |
+| Table 4 (preprocessing examples) | §3 | `results.json` → `preprocessing_examples` |
+| Table 5, Figure 2 (preprocessing comparison) | §3 | `results/preprocessing_ablation.csv`; `figures/fig2_preprocessing_ablation.png` |
+| Section 4.3, Figure 3 (feature space) | §4 | `results.json` → `features`; `figures/fig3_feature_space.png` |
+| Table 6 (grids, selected settings, CV scores) | §5; DistilBERT script | `results/cv_results.csv`; `results/distilbert/summary.json` |
+| Tables 7–8, Figures 4–6 (test results, confusion matrices, ROC) | §6 | `results/test_metrics.csv`, `results/test_per_class.csv`; `figures/fig4`–`fig6` |
+| Table 9 (paired tests) | §7 | `results/model_comparisons.csv` |
+| Figure 7 (training behavior) | §8 | `results/distilbert/history_*.csv`; `figures/fig7_training_behavior.png` |
+| Figure 8 (learning curves), robustness checks | §10 | `results.json` → `robustness`; `figures/fig8_learning_curve.png` |
+| Section 7.1, Figure 9 (business analysis) | §11 | `results.json` → `business`; `figures/fig9_business.png` |
+| Section 7.2, Figure 10, Appendix B (features, negation, errors) | §9 | `results.json` → `top_features`, `negation`, `errors`; `figures/fig10_top_features.png` |
+| Per-tweet test predictions of every model | §12 | `results/test_predictions_all_models.csv`, `results/distilbert/test_predictions.csv` |
 
 ## Data and licenses
 

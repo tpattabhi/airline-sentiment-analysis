@@ -15,6 +15,13 @@ from .config import LABELS
 
 CLASS_COLORS = {"negative": "#e76624", "neutral": "#8c8c8c", "positive": "#257de0"}
 MODEL_COLORS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]
+MODEL_ORDER = ["Naive Bayes", "Logistic regression", "Linear SVM", "LSA + logistic regression",
+               "Sentence embeddings + logistic regression", "DistilBERT (fine-tuned)"]
+
+
+def model_color(name: str) -> str:
+    """Each model keeps one color in every figure (color follows the entity, not its position)."""
+    return MODEL_COLORS[MODEL_ORDER.index(name) % len(MODEL_COLORS)] if name in MODEL_ORDER else MUTED
 TEXT, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 
 plt.rcParams.update({
@@ -32,7 +39,10 @@ def save(fig, path):
 
 
 def panel_label(ax, letter):
-    ax.text(-0.02, 1.04, letter, transform=ax.transAxes, fontsize=12, fontweight="bold", ha="right", va="bottom")
+    """Prefix the panel's title with its letter, left-aligned (call after setting the title)."""
+    title = ax.get_title()
+    ax.set_title("")
+    ax.set_title(f"{letter}   {title}" if title else letter, loc="left", fontweight="bold")
 
 
 def data_overview(df: pd.DataFrame):
@@ -113,7 +123,9 @@ def feature_space(svd_xy, svd_y, cum_var, emb_xy, emb_y, n_features: int, densit
             m = np.asarray(yy) == lab
             ax.scatter(xy[m, 0], xy[m, 1], s=4, alpha=0.35, color=CLASS_COLORS[lab], label=lab, rasterized=True)
         ax.set(title=title, xlabel="Component 1", ylabel="Component 2")
-        ax.legend(markerscale=4, fontsize=9, loc="best")
+        handles, labels = ax.get_legend_handles_labels()
+        order = [labels.index(lab) for lab in ["negative", "neutral", "positive"]]
+        ax.legend([handles[i] for i in order], [labels[i] for i in order], markerscale=4, fontsize=9, loc="best")
         panel_label(ax, letter)
     ax = axes[1]
     k = np.arange(1, len(cum_var) + 1)
@@ -140,7 +152,7 @@ def model_comparison(cv: pd.DataFrame, test: pd.DataFrame):
     ax = axes[0]
     for yi, name in zip(y, models):
         r = cv.set_index("model").loc[name] if name in set(cv.model) else None
-        color = MODEL_COLORS[models.index(name) % len(MODEL_COLORS)]
+        color = model_color(name)
         if r is None:
             ax.text(0.5, yi, "(no CV: validation fold only)", va="center", fontsize=8.5, color=MUTED,
                     transform=ax.get_yaxis_transform())
@@ -154,10 +166,10 @@ def model_comparison(cv: pd.DataFrame, test: pd.DataFrame):
     panel_label(ax, "A")
     ax = axes[1]
     for yi, (_, r) in zip(y, test.iterrows()):
-        color = MODEL_COLORS[models.index(r.model) % len(MODEL_COLORS)]
+        color = model_color(r.model)
         ax.errorbar(r.f1, yi, xerr=[[r.f1 - r.lo], [r.hi - r.f1]], fmt="o", ms=8, color=color, capsize=3)
         ax.text(r.f1, yi + 0.3, f"{r.f1:.3f} [{r.lo:.3f}, {r.hi:.3f}]", ha="center", fontsize=8.5)
-    ax.set(title="Held-out test set (95% bootstrap CI)", xlabel="Macro-F1")
+    ax.set(title="Held-out test set (95% bootstrap CI)", xlabel="Macro-F1", ylim=(-0.6, len(models) - 0.25))
     ax.grid(axis="y", visible=False)
     panel_label(ax, "B")
     lo = min(cv["mean"].min() - 3 * cv["std"].max(), test.lo.min()) - 0.01
@@ -196,7 +208,7 @@ def roc_pr(curves: dict, pr_points: dict):
     for ax, lab, letter in zip(axes, LABELS, "ABC"):
         for k, name in enumerate(names):
             c = curves[name][lab]
-            ax.plot(c["fpr"], c["tpr"], linewidth=2, color=MODEL_COLORS[k % len(MODEL_COLORS)],
+            ax.plot(c["fpr"], c["tpr"], linewidth=2, color=model_color(name),
                     label=f"{name} (AUC {c['roc_auc']:.3f})")
         ax.plot([0, 1], [0, 1], linestyle="--", color=MUTED, linewidth=1)
         ax.set(title=f"{lab} vs the rest", xlabel="False positive rate")
@@ -225,7 +237,7 @@ def training_curves(steps: pd.DataFrame, epochs: pd.DataFrame, lr_gap: pd.DataFr
     ax.plot(e.epoch, e.val_macro_f1, "o-", color="#257de0", linewidth=2, ms=7)
     best = e.loc[e.val_macro_f1.idxmax()]
     ax.annotate(f"chosen: epoch {int(best.epoch)}\n{best.val_macro_f1:.3f}", (best.epoch, best.val_macro_f1),
-                textcoords="offset points", xytext=(0, -38), ha="center", fontsize=9)
+                textcoords="offset points", xytext=(14, -4), ha="left", va="top", fontsize=9)
     ax.set(title="DistilBERT: validation macro-F1", xlabel="Epoch", ylabel="Macro-F1 (validation fold)",
            xticks=e.epoch)
     panel_label(ax, "B")
@@ -244,7 +256,7 @@ def learning_curve(lc: pd.DataFrame):
     """CV macro-F1 against number of training tweets; ``lc`` columns: model, n, mean, std."""
     fig, ax = plt.subplots(figsize=(7.5, 4.3))
     for k, (name, g) in enumerate(lc.groupby("model", sort=False)):
-        c = MODEL_COLORS[k % len(MODEL_COLORS)]
+        c = model_color(name)
         ax.plot(g.n, g["mean"], "o-", color=c, linewidth=2, label=name)
         ax.fill_between(g.n, g["mean"] - g["std"], g["mean"] + g["std"], color=c, alpha=0.15, linewidth=0)
     ax.set(xscale="log", xlabel="Training tweets (log scale)", ylabel="Validation macro-F1 (mean ± 1 SD)",
@@ -266,9 +278,9 @@ def business(shares: pd.DataFrame, reasons: pd.DataFrame, pr: dict):
     ax.set_yticks(y, shares.airline)
     for yi, (t, p) in enumerate(zip(shares.true_share, shares.pred_share)):
         ax.text(max(t, p) + 0.01, yi, f"{t:.0%} / {p:.0%}", va="center", fontsize=8.5)
-    ax.set(title="Negative share by airline (test set)", xlabel="Share of tweets", xlim=(0, 1))
+    ax.set(title="Negative share by airline (test set)", xlabel="Share of tweets", xlim=(0, 1.05))
     ax.grid(axis="y", visible=False)
-    ax.legend(fontsize=9, loc="lower right")
+    ax.legend(fontsize=9, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2), frameon=False)
     panel_label(ax, "A")
     ax = fig.add_subplot(gs[1])
     im = ax.imshow(reasons.to_numpy(), cmap="Oranges", aspect="auto", vmin=0)
@@ -279,7 +291,7 @@ def business(shares: pd.DataFrame, reasons: pd.DataFrame, pr: dict):
             v = reasons.iat[i, j]
             ax.text(j, i, f"{v:.0%}", ha="center", va="center", fontsize=7.5,
                     color="white" if v > reasons.to_numpy().max() * 0.6 else TEXT)
-    ax.set_title("Negative reasons by airline (share of the airline's negative tweets)")
+    ax.set_title("Negative reasons (% of each airline's negatives)")
     ax.grid(False)
     panel_label(ax, "B")
     ax = fig.add_subplot(gs[2])

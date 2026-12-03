@@ -1,0 +1,57 @@
+{
+  "model": "distilbert-base-uncased",
+  "chosen_epochs": 2,
+  "val_macro_f1_at_chosen_epoch": 0.7756576598515461,
+  "hyperparameters": {
+    "epochs": 4,
+    "lr": 3e-05,
+    "batch_size": 32,
+    "max_length": 128,
+    "warmup": 0.1,
+    "weight_decay": 0.01,
+    "seed": 2026
+  },
+  "n_train_phase1": 9258,
+  "n_val_phase1": 2315,
+  "n_train_final": 11573,
+  "n_test": 2894,
+  "n_parameters": 66955779,
+  "token_length_max": 58,
+  "token_length_p99": 44.0,
+  "test_metrics": {
+    "accuracy": 0.8472702142363511,
+    "macro_precision": 0.8057996597376712,
+    "macro_recall": 0.7931979435519164,
+    "macro_f1": 0.7973844786985671,
+    "weighted_f1": 0.8441426204741947,
+    "per_class": {
+      "negative": {
+        "precision": 0.8928381962864721,
+        "recall": 0.9262520638414969,
+        "f1": 0.9092382495948136,
+        "support": 1817
+      },
+      "neutral": {
+        "precision": 0.754863813229572,
+        "recall": 0.6339869281045751,
+        "f1": 0.6891651865008881,
+        "support": 612
+      },
+      "positive": {
+        "precision": 0.7696969696969697,
+        "recall": 0.8193548387096774,
+        "f1": 0.79375,
+        "support": 465
+      }
+    }
+  },
+  "runtime_minutes": 96.34967441558838,
+  "environment": {
+    "python": "3.12.13",
+    "torch": "2.2.2",
+    "transformers": "4.57.6",
+    "machine": "x86_64",
+    "processor": "i386",
+    "threads": 6
+  }
+}

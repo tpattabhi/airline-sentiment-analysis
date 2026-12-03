@@ -1,0 +1,1450 @@
+{
+ "environment": {
+  "python": "3.12.13",
+  "scikit_learn": "1.9.1",
+  "pandas": "3.0.6",
+  "numpy": "1.26.4",
+  "matplotlib": "3.11.2",
+  "seed": 2026
+ },
+ "data": {
+  "accounting": [
+   {
+    "step": "Raw rows in Tweets.csv",
+    "rows": 14640,
+    "detail": ""
+   },
+   {
+    "step": "Removed: repeated tweet_id with conflicting sentiment labels",
+    "rows": -36,
+    "detail": "18 tweets, all copies removed"
+   },
+   {
+    "step": "Removed: repeated tweet_id with the same label (duplicate copy)",
+    "rows": -137,
+    "detail": "highest-confidence copy kept"
+   },
+   {
+    "step": "Tweets analysed",
+    "rows": 14467,
+    "detail": ""
+   }
+  ],
+  "airline_check": {
+   "rows_labeled_delta": 2222,
+   "mention_jetblue": 2218,
+   "mention_delta": 6
+  },
+  "n_tweets": 14467,
+  "date_min": "2015-02-16 23:36:05",
+  "date_max": "2015-02-24 11:53:37",
+  "label_counts": {
+   "negative": 9081,
+   "neutral": 3060,
+   "positive": 2326
+  },
+  "label_shares": {
+   "negative": 0.6277,
+   "neutral": 0.2115,
+   "positive": 0.1608
+  },
+  "airline_counts": {
+   "United": 3822,
+   "US Airways": 2913,
+   "American": 2586,
+   "Southwest": 2420,
+   "JetBlue": 2222,
+   "Virgin America": 504
+  },
+  "confidence_mean": 0.9009,
+  "confidence_share_full": 0.7156,
+  "confidence_share_below_0_5": 0.016,
+  "text_length_chars_median": 114.0,
+  "text_length_words_median": 19.0,
+  "negativereason_counts": {
+   "Customer Service Issue": 2881,
+   "Late Flight": 1652,
+   "Can't Tell": 1180,
+   "Cancelled Flight": 829,
+   "Lost Luggage": 719,
+   "Bad Flight": 573,
+   "Flight Booking Problems": 523,
+   "Flight Attendant Complaints": 475,
+   "longlines": 176,
+   "Damaged Luggage": 73
+  },
+  "duplicate_texts_different_tweets": 57,
+  "gold_labels_raw": 40,
+  "retweets_raw": 4,
+  "distinct_text_groups": 14169
+ },
+ "split": {
+  "n_train": 11573,
+  "n_test": 2894,
+  "test_share": 0.2,
+  "counts": {
+   "negative": {
+    "test": 1817,
+    "train": 7264,
+    "All": 9081
+   },
+   "neutral": {
+    "test": 612,
+    "train": 2448,
+    "All": 3060
+   },
+   "positive": {
+    "test": 465,
+    "train": 1861,
+    "All": 2326
+   },
+   "All": {
+    "test": 2894,
+    "train": 11573,
+    "All": 14467
+   }
+  },
+  "text_groups_in_both": 0,
+  "cv_fold_sizes": [
+   2315,
+   2315,
+   2315,
+   2314,
+   2314
+  ]
+ },
+ "preprocessing_examples": [
+  {
+   "step": "raw tweet",
+   "example 1": "@united the service was not good, but the crew was great!",
+   "example 2": "@SouthwestAir I didn't get my bags... AGAIN. #fail http://t.co/xyz",
+   "example 3": "@JetBlue thanks for the upgrade :) flights were sooooo smooth"
+  },
+  {
+   "step": "normalized",
+   "example 1": "@user the service was not good , but the crew was great !",
+   "example 2": "@user i did not get my bags ... again . fail http",
+   "example 3": "@user thanks for the upgrade :) flights were sooo smooth"
+  },
+  {
+   "step": "+ punctuation removed",
+   "example 1": "@user the service was not good but the crew was great !",
+   "example 2": "@user i did not get my bags again fail http",
+   "example 3": "@user thanks for the upgrade :) flights were sooo smooth"
+  },
+  {
+   "step": "+ stop words removed (standard list)",
+   "example 1": "@user service good crew great !",
+   "example 2": "@user get bags fail http",
+   "example 3": "@user thanks upgrade :) flights sooo smooth"
+  },
+  {
+   "step": "+ stop words removed (negations kept)",
+   "example 1": "@user service not good crew great !",
+   "example 2": "@user not get bags fail http",
+   "example 3": "@user thanks upgrade :) flights sooo smooth"
+  },
+  {
+   "step": "+ lemmatized",
+   "example 1": "@user service not good crew great !",
+   "example 2": "@user not get bag fail http",
+   "example 3": "@user thanks upgrade :) flight sooo smooth"
+  },
+  {
+   "step": "+ negation marked",
+   "example 1": "@user service not NOT_good crew great !",
+   "example 2": "@user not NOT_get NOT_bag fail http",
+   "example 3": "@user thanks upgrade :) flight sooo smooth"
+  }
+ ],
+ "ablation": {
+  "table": [
+   {
+    "variant": "Raw text, default tokenizer (no cleaning)",
+    "mean": 0.7413,
+    "std": 0.0064,
+    "folds": [
+     0.7424,
+     0.7532,
+     0.7369,
+     0.7389,
+     0.7353
+    ],
+    "best_C": 2,
+    "best_class_weight": "balanced",
+    "chosen": false
+   },
+   {
+    "variant": "Normalized and tokenized only",
+    "mean": 0.7578,
+    "std": 0.0099,
+    "folds": [
+     0.756,
+     0.7648,
+     0.7667,
+     0.762,
+     0.7393
+    ],
+    "best_C": 4,
+    "best_class_weight": "balanced",
+    "chosen": false
+   },
+   {
+    "variant": "Brief's steps, standard stop-word list (negations removed)",
+    "mean": 0.7382,
+    "std": 0.0061,
+    "folds": [
+     0.7321,
+     0.7359,
+     0.7412,
+     0.7486,
+     0.7329
+    ],
+    "best_C": 1,
+    "best_class_weight": "balanced",
+    "chosen": false
+   },
+   {
+    "variant": "Brief's steps, negations kept",
+    "mean": 0.7453,
+    "std": 0.0068,
+    "folds": [
+     0.7425,
+     0.7512,
+     0.7436,
+     0.7544,
+     0.735
+    ],
+    "best_C": 1,
+    "best_class_weight": "balanced",
+    "chosen": false
+   },
+   {
+    "variant": "Brief's steps, negations kept and marked (full)",
+    "mean": 0.7469,
+    "std": 0.0081,
+    "folds": [
+     0.7424,
+     0.7498,
+     0.7495,
+     0.7584,
+     0.7342
+    ],
+    "best_C": 1,
+    "best_class_weight": "balanced",
+    "chosen": false
+   },
+   {
+    "variant": "Full without stop-word removal",
+    "mean": 0.7598,
+    "std": 0.0102,
+    "folds": [
+     0.7501,
+     0.7741,
+     0.7613,
+     0.767,
+     0.7468
+    ],
+    "best_C": 2,
+    "best_class_weight": "balanced",
+    "chosen": false
+   },
+   {
+    "variant": "Full without lemmatization",
+    "mean": 0.7427,
+    "std": 0.0054,
+    "folds": [
+     0.7379,
+     0.752,
+     0.7367,
+     0.7429,
+     0.7439
+    ],
+    "best_C": 2,
+    "best_class_weight": "balanced",
+    "chosen": false
+   },
+   {
+    "variant": "Full without punctuation removal",
+    "mean": 0.7445,
+    "std": 0.0091,
+    "folds": [
+     0.7374,
+     0.7559,
+     0.7362,
+     0.7554,
+     0.7374
+    ],
+    "best_C": 2,
+    "best_class_weight": "balanced",
+    "chosen": false
+   },
+   {
+    "variant": "Full without stop-word removal or lemmatization",
+    "mean": 0.7607,
+    "std": 0.0074,
+    "folds": [
+     0.7577,
+     0.7708,
+     0.7638,
+     0.7625,
+     0.7485
+    ],
+    "best_C": 2,
+    "best_class_weight": "balanced",
+    "chosen": true
+   },
+   {
+    "variant": "Full, airline handles not masked",
+    "mean": 0.7457,
+    "std": 0.0068,
+    "folds": [
+     0.7382,
+     0.7487,
+     0.7395,
+     0.7569,
+     0.745
+    ],
+    "best_C": 2,
+    "best_class_weight": "balanced",
+    "chosen": false
+   }
+  ],
+  "contrasts": [
+   {
+    "a": "Brief's steps, negations kept",
+    "b": "Brief's steps, standard stop-word list (negations removed)",
+    "mean_diff": 0.0072,
+    "sd_diff": 0.0056,
+    "folds_a_better": 5
+   },
+   {
+    "a": "Brief's steps, negations kept and marked (full)",
+    "b": "Brief's steps, negations kept",
+    "mean_diff": 0.0015,
+    "sd_diff": 0.0032,
+    "folds_a_better": 2
+   },
+   {
+    "a": "Full without stop-word removal",
+    "b": "Brief's steps, negations kept and marked (full)",
+    "mean_diff": 0.013,
+    "sd_diff": 0.0066,
+    "folds_a_better": 5
+   },
+   {
+    "a": "Full without lemmatization",
+    "b": "Brief's steps, negations kept and marked (full)",
+    "mean_diff": -0.0042,
+    "sd_diff": 0.0104,
+    "folds_a_better": 2
+   },
+   {
+    "a": "Full without stop-word removal or lemmatization",
+    "b": "Raw text, default tokenizer (no cleaning)",
+    "mean_diff": 0.0193,
+    "sd_diff": 0.0058,
+    "folds_a_better": 5
+   }
+  ],
+  "chosen_variant": "Full without stop-word removal or lemmatization",
+  "chosen_params": {
+   "mask_users": true,
+   "remove_punct": true,
+   "remove_stopwords": false,
+   "keep_negations": true,
+   "lemmatize": false,
+   "mark_negation": true
+  }
+ },
+ "features": {
+  "word_features": 27268,
+  "word_unigrams": 6663,
+  "word_bigrams": 20605,
+  "word_nonzero_per_tweet": 27.8777,
+  "word_density": 0.001,
+  "char_features": 49617,
+  "char_nonzero_per_tweet": 241.5092,
+  "char_density": 0.0049,
+  "not_features": 4166,
+  "n_train": 11573,
+  "svd_var_100": 0.139,
+  "svd_var_300": 0.2458,
+  "embedding_dim": 384,
+  "embedding_pca_var_2": 0.1326,
+  "embedding_pca_var_50": 0.601,
+  "embedding_seconds_train": 0.1436
+ },
+ "cv": {
+  "table": [
+   {
+    "model": "Naive Bayes",
+    "mean": 0.7376,
+    "std": 0.0058,
+    "folds": [
+     0.7309,
+     0.7461,
+     0.7369,
+     0.7321,
+     0.7422
+    ],
+    "train_mean": 0.9102,
+    "best_params": {
+     "clf": "ComplementNB",
+     "clf__alpha": 0.3,
+     "features__tfidf__ngram_range": [
+      1,
+      2
+     ]
+    },
+    "n_candidates": 16,
+    "search_seconds": 13.1223,
+    "refit_seconds": 0.5232
+   },
+   {
+    "model": "Logistic regression",
+    "mean": 0.7686,
+    "std": 0.0097,
+    "folds": [
+     0.7575,
+     0.7736,
+     0.7745,
+     0.7808,
+     0.7569
+    ],
+    "train_mean": 0.9392,
+    "best_params": {
+     "clf__C": 1,
+     "clf__class_weight": "balanced",
+     "features": "word+char"
+    },
+    "n_candidates": 36,
+    "search_seconds": 342.1004,
+    "refit_seconds": 6.9758
+   },
+   {
+    "model": "Linear SVM",
+    "mean": 0.7736,
+    "std": 0.0081,
+    "folds": [
+     0.7633,
+     0.7791,
+     0.7825,
+     0.7787,
+     0.7644
+    ],
+    "train_mean": 0.9254,
+    "best_params": {
+     "clf__C": 0.1,
+     "clf__class_weight": "balanced",
+     "features": "word+char"
+    },
+    "n_candidates": 24,
+    "search_seconds": 132.5932,
+    "refit_seconds": 3.6089
+   },
+   {
+    "model": "LSA + logistic regression",
+    "mean": 0.734,
+    "std": 0.0094,
+    "folds": [
+     0.7358,
+     0.7339,
+     0.733,
+     0.7485,
+     0.719
+    ],
+    "train_mean": 0.7729,
+    "best_params": {
+     "clf__C": 16,
+     "clf__class_weight": null,
+     "svd__n_components": 300
+    },
+    "n_candidates": 12,
+    "search_seconds": 112.0748,
+    "refit_seconds": 5.4604
+   },
+   {
+    "model": "Sentence embeddings + logistic regression",
+    "mean": 0.7511,
+    "std": 0.0065,
+    "folds": [
+     0.7439,
+     0.7584,
+     0.759,
+     0.745,
+     0.7492
+    ],
+    "train_mean": 0.7834,
+    "best_params": {
+     "clf__C": 3,
+     "clf__class_weight": null
+    },
+    "n_candidates": 12,
+    "search_seconds": 14.3291,
+    "refit_seconds": 0.6061
+   }
+  ],
+  "best_classical": "Linear SVM"
+ },
+ "test": {
+  "table": [
+   {
+    "model": "Naive Bayes",
+    "accuracy": 0.7999,
+    "acc_lo": 0.7854,
+    "acc_hi": 0.8144,
+    "macro_precision": 0.7418,
+    "macro_recall": 0.7401,
+    "f1": 0.7371,
+    "lo": 0.7178,
+    "hi": 0.7547,
+    "weighted_f1": 0.7953,
+    "mean_roc_auc": 0.9083,
+    "roc_auc_negative": 0.9185,
+    "roc_auc_neutral": 0.8684,
+    "roc_auc_positive": 0.938,
+    "ap_negative": 0.9454,
+    "ap_neutral": 0.6454,
+    "ap_positive": 0.7998
+   },
+   {
+    "model": "Logistic regression",
+    "accuracy": 0.8169,
+    "acc_lo": 0.8023,
+    "acc_hi": 0.831,
+    "macro_precision": 0.7634,
+    "macro_recall": 0.7886,
+    "f1": 0.7748,
+    "lo": 0.7569,
+    "hi": 0.7913,
+    "weighted_f1": 0.8198,
+    "mean_roc_auc": 0.9226,
+    "roc_auc_negative": 0.9321,
+    "roc_auc_neutral": 0.8887,
+    "roc_auc_positive": 0.947,
+    "ap_negative": 0.9572,
+    "ap_neutral": 0.7138,
+    "ap_positive": 0.8049
+   },
+   {
+    "model": "Linear SVM",
+    "accuracy": 0.822,
+    "acc_lo": 0.8082,
+    "acc_hi": 0.8359,
+    "macro_precision": 0.7773,
+    "macro_recall": 0.7676,
+    "f1": 0.7721,
+    "lo": 0.7544,
+    "hi": 0.7891,
+    "weighted_f1": 0.8204,
+    "mean_roc_auc": 0.9239,
+    "roc_auc_negative": 0.9303,
+    "roc_auc_neutral": 0.8911,
+    "roc_auc_positive": 0.9504,
+    "ap_negative": 0.9558,
+    "ap_neutral": 0.7068,
+    "ap_positive": 0.8044
+   },
+   {
+    "model": "LSA + logistic regression",
+    "accuracy": 0.8062,
+    "acc_lo": 0.792,
+    "acc_hi": 0.8203,
+    "macro_precision": 0.7663,
+    "macro_recall": 0.7241,
+    "f1": 0.7395,
+    "lo": 0.7206,
+    "hi": 0.7577,
+    "weighted_f1": 0.7982,
+    "mean_roc_auc": 0.9095,
+    "roc_auc_negative": 0.9135,
+    "roc_auc_neutral": 0.8766,
+    "roc_auc_positive": 0.9383,
+    "ap_negative": 0.9449,
+    "ap_neutral": 0.6862,
+    "ap_positive": 0.7832
+   },
+   {
+    "model": "Sentence embeddings + logistic regression",
+    "accuracy": 0.8224,
+    "acc_lo": 0.8086,
+    "acc_hi": 0.8362,
+    "macro_precision": 0.7802,
+    "macro_recall": 0.7512,
+    "f1": 0.7635,
+    "lo": 0.7445,
+    "hi": 0.7817,
+    "weighted_f1": 0.8178,
+    "mean_roc_auc": 0.9234,
+    "roc_auc_negative": 0.9307,
+    "roc_auc_neutral": 0.8882,
+    "roc_auc_positive": 0.9514,
+    "ap_negative": 0.9544,
+    "ap_neutral": 0.7047,
+    "ap_positive": 0.8226
+   },
+   {
+    "model": "DistilBERT (fine-tuned)",
+    "accuracy": 0.8473,
+    "acc_lo": 0.8341,
+    "acc_hi": 0.8604,
+    "macro_precision": 0.8058,
+    "macro_recall": 0.7932,
+    "f1": 0.7974,
+    "lo": 0.7797,
+    "hi": 0.8142,
+    "weighted_f1": 0.8441,
+    "mean_roc_auc": 0.9427,
+    "roc_auc_negative": 0.9479,
+    "roc_auc_neutral": 0.9145,
+    "roc_auc_positive": 0.9656,
+    "ap_negative": 0.967,
+    "ap_neutral": 0.7769,
+    "ap_positive": 0.8557
+   }
+  ],
+  "per_class": [
+   {
+    "model": "Naive Bayes",
+    "class": "negative",
+    "precision": 0.8649,
+    "recall": 0.891,
+    "f1": 0.8777,
+    "support": 1817
+   },
+   {
+    "model": "Naive Bayes",
+    "class": "neutral",
+    "precision": 0.6667,
+    "recall": 0.5294,
+    "f1": 0.5902,
+    "support": 612
+   },
+   {
+    "model": "Naive Bayes",
+    "class": "positive",
+    "precision": 0.694,
+    "recall": 0.8,
+    "f1": 0.7433,
+    "support": 465
+   },
+   {
+    "model": "Logistic regression",
+    "class": "negative",
+    "precision": 0.9068,
+    "recall": 0.8564,
+    "f1": 0.8808,
+    "support": 1817
+   },
+   {
+    "model": "Logistic regression",
+    "class": "neutral",
+    "precision": 0.6529,
+    "recall": 0.7222,
+    "f1": 0.6858,
+    "support": 612
+   },
+   {
+    "model": "Logistic regression",
+    "class": "positive",
+    "precision": 0.7305,
+    "recall": 0.7871,
+    "f1": 0.7578,
+    "support": 465
+   },
+   {
+    "model": "Linear SVM",
+    "class": "negative",
+    "precision": 0.8764,
+    "recall": 0.8976,
+    "f1": 0.8869,
+    "support": 1817
+   },
+   {
+    "model": "Linear SVM",
+    "class": "neutral",
+    "precision": 0.6924,
+    "recall": 0.6438,
+    "f1": 0.6672,
+    "support": 612
+   },
+   {
+    "model": "Linear SVM",
+    "class": "positive",
+    "precision": 0.7629,
+    "recall": 0.7613,
+    "f1": 0.7621,
+    "support": 465
+   },
+   {
+    "model": "LSA + logistic regression",
+    "class": "negative",
+    "precision": 0.8412,
+    "recall": 0.9213,
+    "f1": 0.8794,
+    "support": 1817
+   },
+   {
+    "model": "LSA + logistic regression",
+    "class": "neutral",
+    "precision": 0.722,
+    "recall": 0.5261,
+    "f1": 0.6087,
+    "support": 612
+   },
+   {
+    "model": "LSA + logistic regression",
+    "class": "positive",
+    "precision": 0.7358,
+    "recall": 0.7247,
+    "f1": 0.7302,
+    "support": 465
+   },
+   {
+    "model": "Sentence embeddings + logistic regression",
+    "class": "negative",
+    "precision": 0.865,
+    "recall": 0.9202,
+    "f1": 0.8917,
+    "support": 1817
+   },
+   {
+    "model": "Sentence embeddings + logistic regression",
+    "class": "neutral",
+    "precision": 0.7191,
+    "recall": 0.598,
+    "f1": 0.653,
+    "support": 612
+   },
+   {
+    "model": "Sentence embeddings + logistic regression",
+    "class": "positive",
+    "precision": 0.7566,
+    "recall": 0.7355,
+    "f1": 0.7459,
+    "support": 465
+   },
+   {
+    "model": "DistilBERT (fine-tuned)",
+    "class": "negative",
+    "precision": 0.8928,
+    "recall": 0.9263,
+    "f1": 0.9092,
+    "support": 1817
+   },
+   {
+    "model": "DistilBERT (fine-tuned)",
+    "class": "neutral",
+    "precision": 0.7549,
+    "recall": 0.634,
+    "f1": 0.6892,
+    "support": 612
+   },
+   {
+    "model": "DistilBERT (fine-tuned)",
+    "class": "positive",
+    "precision": 0.7697,
+    "recall": 0.8194,
+    "f1": 0.7937,
+    "support": 465
+   }
+  ],
+  "confusion": {
+   "Naive Bayes": [
+    [
+     1619,
+     125,
+     73
+    ],
+    [
+     197,
+     324,
+     91
+    ],
+    [
+     56,
+     37,
+     372
+    ]
+   ],
+   "Linear SVM": [
+    [
+     1631,
+     134,
+     52
+    ],
+    [
+     160,
+     394,
+     58
+    ],
+    [
+     70,
+     41,
+     354
+    ]
+   ],
+   "DistilBERT (fine-tuned)": [
+    [
+     1683,
+     86,
+     48
+    ],
+    [
+     158,
+     388,
+     66
+    ],
+    [
+     44,
+     40,
+     381
+    ]
+   ]
+  },
+  "labels": [
+   "negative",
+   "neutral",
+   "positive"
+  ],
+  "distilbert_summary": {
+   "model": "distilbert-base-uncased",
+   "chosen_epochs": 2,
+   "val_macro_f1_at_chosen_epoch": 0.7757,
+   "hyperparameters": {
+    "epochs": 4,
+    "lr": 0.0,
+    "batch_size": 32,
+    "max_length": 128,
+    "warmup": 0.1,
+    "weight_decay": 0.01,
+    "seed": 2026
+   },
+   "n_train_phase1": 9258,
+   "n_val_phase1": 2315,
+   "n_train_final": 11573,
+   "n_test": 2894,
+   "n_parameters": 66955779,
+   "token_length_max": 58,
+   "token_length_p99": 44.0,
+   "test_metrics": {
+    "accuracy": 0.8473,
+    "macro_precision": 0.8058,
+    "macro_recall": 0.7932,
+    "macro_f1": 0.7974,
+    "weighted_f1": 0.8441,
+    "per_class": {
+     "negative": {
+      "precision": 0.8928,
+      "recall": 0.9263,
+      "f1": 0.9092,
+      "support": 1817
+     },
+     "neutral": {
+      "precision": 0.7549,
+      "recall": 0.634,
+      "f1": 0.6892,
+      "support": 612
+     },
+     "positive": {
+      "precision": 0.7697,
+      "recall": 0.8194,
+      "f1": 0.7937,
+      "support": 465
+     }
+    }
+   },
+   "runtime_minutes": 96.3497,
+   "environment": {
+    "python": "3.12.13",
+    "torch": "2.2.2",
+    "transformers": "4.57.6",
+    "machine": "x86_64",
+    "processor": "i386",
+    "threads": 6
+   }
+  }
+ },
+ "comparisons": [
+  {
+   "model_a": "DistilBERT (fine-tuned)",
+   "model_b": "Linear SVM",
+   "macro_f1_diff": 0.0253,
+   "ci_low": 0.0094,
+   "ci_high": 0.0414,
+   "a_right_b_wrong": 199,
+   "a_wrong_b_right": 126,
+   "mcnemar_p": 0.0001
+  },
+  {
+   "model_a": "Linear SVM",
+   "model_b": "Naive Bayes",
+   "macro_f1_diff": 0.035,
+   "ci_low": 0.0198,
+   "ci_high": 0.0514,
+   "a_right_b_wrong": 194,
+   "a_wrong_b_right": 130,
+   "mcnemar_p": 0.0004
+  },
+  {
+   "model_a": "Logistic regression",
+   "model_b": "Linear SVM",
+   "macro_f1_diff": 0.0027,
+   "ci_low": -0.0073,
+   "ci_high": 0.0123,
+   "a_right_b_wrong": 69,
+   "a_wrong_b_right": 84,
+   "mcnemar_p": 0.2576
+  },
+  {
+   "model_a": "Sentence embeddings + logistic regression",
+   "model_b": "Linear SVM",
+   "macro_f1_diff": -0.0085,
+   "ci_low": -0.0269,
+   "ci_high": 0.0094,
+   "a_right_b_wrong": 208,
+   "a_wrong_b_right": 207,
+   "mcnemar_p": 1.0
+  },
+  {
+   "model_a": "DistilBERT (fine-tuned)",
+   "model_b": "Sentence embeddings + logistic regression",
+   "macro_f1_diff": 0.0338,
+   "ci_low": 0.018,
+   "ci_high": 0.0505,
+   "a_right_b_wrong": 203,
+   "a_wrong_b_right": 131,
+   "mcnemar_p": 0.0001
+  }
+ ],
+ "training": {
+  "lr_gap": [
+   {
+    "C": 0.5,
+    "train": 0.9027,
+    "val": 0.7676
+   },
+   {
+    "C": 1.0,
+    "train": 0.9392,
+    "val": 0.7686
+   },
+   {
+    "C": 2.0,
+    "train": 0.9685,
+    "val": 0.7663
+   },
+   {
+    "C": 4.0,
+    "train": 0.9859,
+    "val": 0.7648
+   },
+   {
+    "C": 8.0,
+    "train": 0.9951,
+    "val": 0.7636
+   },
+   {
+    "C": 16.0,
+    "train": 0.9971,
+    "val": 0.7622
+   }
+  ],
+  "lr_iterations": 72,
+  "distilbert_epochs": [
+   {
+    "phase": "select",
+    "epoch": 1,
+    "train_loss": 0.615,
+    "elapsed_s": 905.5068,
+    "val_loss": 0.4527,
+    "val_macro_f1": 0.7629,
+    "val_accuracy": 0.813
+   },
+   {
+    "phase": "select",
+    "epoch": 2,
+    "train_loss": 0.3449,
+    "elapsed_s": 1826.9546,
+    "val_loss": 0.445,
+    "val_macro_f1": 0.7757,
+    "val_accuracy": 0.8307
+   },
+   {
+    "phase": "select",
+    "epoch": 3,
+    "train_loss": 0.2233,
+    "elapsed_s": 2860.6236,
+    "val_loss": 0.5223,
+    "val_macro_f1": 0.7725,
+    "val_accuracy": 0.8307
+   },
+   {
+    "phase": "select",
+    "epoch": 4,
+    "train_loss": 0.1453,
+    "elapsed_s": 3817.7358,
+    "val_loss": 0.5618,
+    "val_macro_f1": 0.7692,
+    "val_accuracy": 0.8212
+   },
+   {
+    "phase": "final",
+    "epoch": 1,
+    "train_loss": 0.5699,
+    "elapsed_s": 922.145,
+    "val_loss": null,
+    "val_macro_f1": null,
+    "val_accuracy": null
+   },
+   {
+    "phase": "final",
+    "epoch": 2,
+    "train_loss": 0.3366,
+    "elapsed_s": 1831.1687,
+    "val_loss": null,
+    "val_macro_f1": null,
+    "val_accuracy": null
+   }
+  ]
+ },
+ "top_features": {
+  "word_lr_params": {
+   "C": 2.0,
+   "class_weight": "balanced"
+  },
+  "negative": {
+   "not": 4.72,
+   "delayed": 4.4072,
+   "no": 4.2617,
+   "hours": 3.2819,
+   "worst": 3.2639,
+   "cancelled": 2.9749,
+   "your": 2.9307,
+   "hour": 2.8591,
+   "on hold": 2.8337,
+   "why": 2.6105,
+   "hold": 2.3667,
+   "delay": 2.2937,
+   "bags": 2.2884,
+   "call": 2.2474,
+   "the worst": 2.2087
+  },
+  "neutral": {
+   "?": 6.387,
+   "@user": 3.3589,
+   "http": 2.6403,
+   "hi": 2.1917,
+   "dm": 2.1902,
+   "is there": 2.0492,
+   "@user do": 2.0105,
+   "policy": 2.0093,
+   "@user hi": 1.9737,
+   "is your": 1.8737,
+   "can you": 1.8123,
+   "can i": 1.7844,
+   "? thanks": 1.7356,
+   "@user are": 1.7121,
+   "know": 1.6699
+  },
+  "positive": {
+   "thanks": 6.5381,
+   "!": 5.4668,
+   "great": 5.3175,
+   "thank": 4.4445,
+   "awesome": 4.1032,
+   ":)": 4.0118,
+   "love": 3.8772,
+   "amazing": 3.7613,
+   "thank you": 3.5511,
+   "best": 3.2679,
+   "thx": 3.1101,
+   "good": 3.0811,
+   "excellent": 2.7933,
+   "helpful": 2.7671,
+   "\ud83d\udc4d": 2.7594
+  }
+ },
+ "negation": {
+  "n_test_with_negation": 941,
+  "share": 0.3252,
+  "label_mix_negation": {
+   "negative": 0.8618,
+   "neutral": 0.0829,
+   "positive": 0.0553
+  },
+  "table": [
+   {
+    "model": "word LR with negation marking",
+    "macro_f1_negation_tweets": 0.6427,
+    "macro_f1_other_tweets": 0.7578,
+    "macro_f1_all": 0.7568
+   },
+   {
+    "model": "word LR without negation marking",
+    "macro_f1_negation_tweets": 0.6446,
+    "macro_f1_other_tweets": 0.76,
+    "macro_f1_all": 0.7573
+   }
+  ]
+ },
+ "errors": {
+  "distilbert_error_pairs": [
+   {
+    "true": "neutral",
+    "distilbert": "negative",
+    "n": 158
+   },
+   {
+    "true": "negative",
+    "distilbert": "neutral",
+    "n": 86
+   },
+   {
+    "true": "neutral",
+    "distilbert": "positive",
+    "n": 66
+   },
+   {
+    "true": "negative",
+    "distilbert": "positive",
+    "n": 48
+   },
+   {
+    "true": "positive",
+    "distilbert": "negative",
+    "n": 44
+   },
+   {
+    "true": "positive",
+    "distilbert": "neutral",
+    "n": 40
+   }
+  ],
+  "both_wrong": 316,
+  "distilbert_wrong": 442,
+  "best_classical_wrong": 515,
+  "both_wrong_low_confidence_share": 0.7247,
+  "all_test_low_confidence_share": 0.2913
+ },
+ "robustness": {
+  "confidence": [
+   {
+    "model": "Naive Bayes",
+    "confidence_1": 0.8234,
+    "confidence_below_1": 0.5739
+   },
+   {
+    "model": "Linear SVM",
+    "confidence_1": 0.8645,
+    "confidence_below_1": 0.5967
+   },
+   {
+    "model": "DistilBERT (fine-tuned)",
+    "confidence_1": 0.889,
+    "confidence_below_1": 0.6285
+   }
+  ],
+  "share_confidence_1": 0.7087,
+  "unmasked_cv": {
+   "mean": 0.7457,
+   "std": 0.0068
+  },
+  "masked_full_cv": {
+   "mean": 0.7469,
+   "std": 0.0081
+  },
+  "per_airline": [
+   {
+    "airline": "American",
+    "n": 556,
+    "Naive Bayes": 0.7222,
+    "Linear SVM": 0.7876,
+    "DistilBERT (fine-tuned)": 0.7889
+   },
+   {
+    "airline": "JetBlue",
+    "n": 462,
+    "Naive Bayes": 0.7392,
+    "Linear SVM": 0.784,
+    "DistilBERT (fine-tuned)": 0.7895
+   },
+   {
+    "airline": "Southwest",
+    "n": 466,
+    "Naive Bayes": 0.7681,
+    "Linear SVM": 0.785,
+    "DistilBERT (fine-tuned)": 0.8091
+   },
+   {
+    "airline": "US Airways",
+    "n": 546,
+    "Naive Bayes": 0.7224,
+    "Linear SVM": 0.742,
+    "DistilBERT (fine-tuned)": 0.7924
+   },
+   {
+    "airline": "United",
+    "n": 777,
+    "Naive Bayes": 0.673,
+    "Linear SVM": 0.7222,
+    "DistilBERT (fine-tuned)": 0.7655
+   },
+   {
+    "airline": "Virgin America",
+    "n": 87,
+    "Naive Bayes": 0.7941,
+    "Linear SVM": 0.7634,
+    "DistilBERT (fine-tuned)": 0.8234
+   }
+  ],
+  "learning_curve": [
+   {
+    "model": "Naive Bayes",
+    "n": 462,
+    "mean": 0.6243,
+    "std": 0.0136
+   },
+   {
+    "model": "Naive Bayes",
+    "n": 925,
+    "mean": 0.6633,
+    "std": 0.0079
+   },
+   {
+    "model": "Naive Bayes",
+    "n": 2314,
+    "mean": 0.6982,
+    "std": 0.009
+   },
+   {
+    "model": "Naive Bayes",
+    "n": 4629,
+    "mean": 0.7228,
+    "std": 0.0065
+   },
+   {
+    "model": "Naive Bayes",
+    "n": 9258,
+    "mean": 0.7376,
+    "std": 0.0065
+   },
+   {
+    "model": "Linear SVM",
+    "n": 462,
+    "mean": 0.6203,
+    "std": 0.0294
+   },
+   {
+    "model": "Linear SVM",
+    "n": 925,
+    "mean": 0.6808,
+    "std": 0.026
+   },
+   {
+    "model": "Linear SVM",
+    "n": 2314,
+    "mean": 0.729,
+    "std": 0.016
+   },
+   {
+    "model": "Linear SVM",
+    "n": 4629,
+    "mean": 0.7482,
+    "std": 0.0068
+   },
+   {
+    "model": "Linear SVM",
+    "n": 9258,
+    "mean": 0.7736,
+    "std": 0.009
+   },
+   {
+    "model": "Sentence embeddings + logistic regression",
+    "n": 462,
+    "mean": 0.6839,
+    "std": 0.0113
+   },
+   {
+    "model": "Sentence embeddings + logistic regression",
+    "n": 925,
+    "mean": 0.7118,
+    "std": 0.0128
+   },
+   {
+    "model": "Sentence embeddings + logistic regression",
+    "n": 2314,
+    "mean": 0.7299,
+    "std": 0.0119
+   },
+   {
+    "model": "Sentence embeddings + logistic regression",
+    "n": 4629,
+    "mean": 0.7387,
+    "std": 0.009
+   },
+   {
+    "model": "Sentence embeddings + logistic regression",
+    "n": 9258,
+    "mean": 0.7511,
+    "std": 0.0072
+   }
+  ]
+ },
+ "business": {
+  "model": "DistilBERT (fine-tuned)",
+  "shares": [
+   {
+    "airline": "Virgin America",
+    "true_share": 0.3793,
+    "pred_share": 0.4023
+   },
+   {
+    "airline": "JetBlue",
+    "true_share": 0.4177,
+    "pred_share": 0.4762
+   },
+   {
+    "airline": "Southwest",
+    "true_share": 0.4721,
+    "pred_share": 0.5
+   },
+   {
+    "airline": "United",
+    "true_share": 0.6873,
+    "pred_share": 0.713
+   },
+   {
+    "airline": "American",
+    "true_share": 0.7212,
+    "pred_share": 0.7464
+   },
+   {
+    "airline": "US Airways",
+    "true_share": 0.7985,
+    "pred_share": 0.7839
+   }
+  ],
+  "max_abs_share_error": 0.0584,
+  "reasons_by_airline": {
+   "United": {
+    "Customer Service Issue": 0.2586,
+    "Late Flight": 0.1994,
+    "Can't Tell": 0.1439,
+    "Cancelled Flight": 0.0687,
+    "Flight Booking Problems": 0.0547,
+    "Bad Flight": 0.082,
+    "Lost Luggage": 0.1022,
+    "Flight Attendant Complaints": 0.0638,
+    "longlines": 0.0182,
+    "Damaged Luggage": 0.0084
+   },
+   "US Airways": {
+    "Customer Service Issue": 0.3584,
+    "Late Flight": 0.2002,
+    "Can't Tell": 0.1087,
+    "Cancelled Flight": 0.0835,
+    "Flight Booking Problems": 0.0539,
+    "Bad Flight": 0.046,
+    "Lost Luggage": 0.0681,
+    "Flight Attendant Complaints": 0.0544,
+    "longlines": 0.0221,
+    "Damaged Luggage": 0.0049
+   },
+   "American": {
+    "Customer Service Issue": 0.3967,
+    "Late Flight": 0.1267,
+    "Can't Tell": 0.1009,
+    "Cancelled Flight": 0.1224,
+    "Flight Booking Problems": 0.0666,
+    "Bad Flight": 0.0429,
+    "Lost Luggage": 0.0773,
+    "Flight Attendant Complaints": 0.0435,
+    "longlines": 0.0172,
+    "Damaged Luggage": 0.0059
+   },
+   "Southwest": {
+    "Customer Service Issue": 0.3297,
+    "Late Flight": 0.1282,
+    "Can't Tell": 0.1341,
+    "Cancelled Flight": 0.1366,
+    "Flight Booking Problems": 0.0514,
+    "Bad Flight": 0.0759,
+    "Lost Luggage": 0.0759,
+    "Flight Attendant Complaints": 0.032,
+    "longlines": 0.0245,
+    "Damaged Luggage": 0.0118
+   },
+   "JetBlue": {
+    "Customer Service Issue": 0.2084,
+    "Late Flight": 0.2817,
+    "Can't Tell": 0.1948,
+    "Cancelled Flight": 0.0534,
+    "Flight Booking Problems": 0.0461,
+    "Bad Flight": 0.067,
+    "Lost Luggage": 0.0597,
+    "Flight Attendant Complaints": 0.0628,
+    "longlines": 0.0147,
+    "Damaged Luggage": 0.0115
+   },
+   "Virgin America": {
+    "Customer Service Issue": 0.3315,
+    "Late Flight": 0.0939,
+    "Can't Tell": 0.1215,
+    "Cancelled Flight": 0.0994,
+    "Flight Booking Problems": 0.1547,
+    "Bad Flight": 0.105,
+    "Lost Luggage": 0.0276,
+    "Flight Attendant Complaints": 0.0276,
+    "longlines": 0.0166,
+    "Damaged Luggage": 0.0221
+   }
+  },
+  "reason_shares": {
+   "Customer Service Issue": 0.3173,
+   "Late Flight": 0.1819,
+   "Can't Tell": 0.1299,
+   "Cancelled Flight": 0.0913,
+   "Lost Luggage": 0.0792,
+   "Bad Flight": 0.0631,
+   "Flight Booking Problems": 0.0576,
+   "Flight Attendant Complaints": 0.0523,
+   "longlines": 0.0194,
+   "Damaged Luggage": 0.008
+  },
+  "queue": [
+   {
+    "threshold": 0.3,
+    "flagged_share": 0.6876,
+    "precision": 0.8653,
+    "recall": 0.9477
+   },
+   {
+    "threshold": 0.5,
+    "flagged_share": 0.6451,
+    "precision": 0.8961,
+    "recall": 0.9207
+   },
+   {
+    "threshold": 0.7,
+    "flagged_share": 0.6009,
+    "precision": 0.9212,
+    "recall": 0.8817
+   },
+   {
+    "threshold": 0.9,
+    "flagged_share": 0.5162,
+    "precision": 0.9592,
+    "recall": 0.7887
+   }
+  ],
+  "queue_precision_95": {
+   "threshold": 0.88,
+   "flagged_share": 0.5321,
+   "precision": 0.9519,
+   "recall": 0.8068
+  }
+ },
+ "runtime_minutes": 23.6
+}
