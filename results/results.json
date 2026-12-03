@@ -373,7 +373,7 @@
   "embedding_dim": 384,
   "embedding_pca_var_2": 0.1326,
   "embedding_pca_var_50": 0.601,
-  "embedding_seconds_train": 0.1436
+  "embedding_seconds_train": 0.1171
  },
  "cv": {
   "table": [
@@ -398,8 +398,8 @@
      ]
     },
     "n_candidates": 16,
-    "search_seconds": 13.1223,
-    "refit_seconds": 0.5232
+    "search_seconds": 13.4006,
+    "refit_seconds": 0.514
    },
    {
     "model": "Logistic regression",
@@ -419,8 +419,8 @@
      "features": "word+char"
     },
     "n_candidates": 36,
-    "search_seconds": 342.1004,
-    "refit_seconds": 6.9758
+    "search_seconds": 318.9438,
+    "refit_seconds": 6.5256
    },
    {
     "model": "Linear SVM",
@@ -440,8 +440,8 @@
      "features": "word+char"
     },
     "n_candidates": 24,
-    "search_seconds": 132.5932,
-    "refit_seconds": 3.6089
+    "search_seconds": 127.7516,
+    "refit_seconds": 3.182
    },
    {
     "model": "LSA + logistic regression",
@@ -461,8 +461,8 @@
      "svd__n_components": 300
     },
     "n_candidates": 12,
-    "search_seconds": 112.0748,
-    "refit_seconds": 5.4604
+    "search_seconds": 88.6909,
+    "refit_seconds": 4.7483
    },
    {
     "model": "Sentence embeddings + logistic regression",
@@ -481,11 +481,54 @@
      "clf__class_weight": null
     },
     "n_candidates": 12,
-    "search_seconds": 14.3291,
-    "refit_seconds": 0.6061
+    "search_seconds": 13.4823,
+    "refit_seconds": 0.5207
    }
   ],
-  "best_classical": "Linear SVM"
+  "best_classical": "Linear SVM",
+  "best_by_feature_set": {
+   "Logistic regression": {
+    "char": {
+     "mean": 0.7553,
+     "std": 0.0092,
+     "C": 1.0,
+     "class_weight": "balanced"
+    },
+    "word": {
+     "mean": 0.7607,
+     "std": 0.0074,
+     "C": 2.0,
+     "class_weight": "balanced"
+    },
+    "word+char": {
+     "mean": 0.7686,
+     "std": 0.0097,
+     "C": 1.0,
+     "class_weight": "balanced"
+    }
+   },
+   "Linear SVM": {
+    "char": {
+     "mean": 0.7622,
+     "std": 0.0039,
+     "C": 0.3,
+     "class_weight": "balanced"
+    },
+    "word": {
+     "mean": 0.7609,
+     "std": 0.0099,
+     "C": 0.3,
+     "class_weight": "balanced"
+    },
+    "word+char": {
+     "mean": 0.7736,
+     "std": 0.0081,
+     "C": 0.1,
+     "class_weight": "balanced"
+    }
+   }
+  },
+  "note": "SDs are population SDs across the five folds (scikit-learn std_test_score)"
  },
  "test": {
   "table": [
@@ -1326,6 +1369,47 @@
     "pred_share": 0.7839
    }
   ],
+  "shares_best_classical": {
+   "model": "Linear SVM",
+   "shares": [
+    {
+     "airline": "American",
+     "true_share": 0.7212,
+     "pred_share": 0.7266
+    },
+    {
+     "airline": "JetBlue",
+     "true_share": 0.4177,
+     "pred_share": 0.4675
+    },
+    {
+     "airline": "Southwest",
+     "true_share": 0.4721,
+     "pred_share": 0.4764
+    },
+    {
+     "airline": "US Airways",
+     "true_share": 0.7985,
+     "pred_share": 0.7949
+    },
+    {
+     "airline": "United",
+     "true_share": 0.6873,
+     "pred_share": 0.7053
+    },
+    {
+     "airline": "Virgin America",
+     "true_share": 0.3793,
+     "pred_share": 0.4253
+    }
+   ],
+   "max_abs_share_error": 0.0498
+  },
+  "overall_negative_share": {
+   "labelled": 0.6279,
+   "DistilBERT (fine-tuned)": 0.6513,
+   "Linear SVM": 0.6431
+  },
   "max_abs_share_error": 0.0584,
   "reasons_by_airline": {
    "United": {
@@ -1446,5 +1530,5 @@
    "recall": 0.8068
   }
  },
- "runtime_minutes": 23.6
+ "runtime_minutes": 22.1
 }

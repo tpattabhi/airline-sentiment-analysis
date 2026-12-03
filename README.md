@@ -7,7 +7,8 @@ regression, and a fine-tuned DistilBERT transformer under one evaluation design,
 results mean for an airline's customer-care team.
 
 Written for Case Study Part 1 of *Statistics for AI* (PhDAI-730). The accompanying research paper is submitted
-separately; every number it reports is produced by this repository and saved in `results/results.json`.
+separately; every number it reports is produced by this repository and saved in `results/` (mainly
+`results/results.json`) or shown in the executed notebook.
 
 ## Results at a glance
 
@@ -41,7 +42,7 @@ pip install -r requirements.txt        # exact versions; requirements-lock.txt p
 
 pytest                                 # 18 unit tests (preprocessing, leakage, metrics): about 10 s
 
-# Main analysis: runs every step and rewrites results/ and figures/ (about 20-40 min on a laptop CPU)
+# Main analysis: runs every step and rewrites results/ and figures/ (about 25 min on the laptop below)
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/sentiment_analysis.ipynb
 ```
 
@@ -55,15 +56,17 @@ notebook runs without it. To reproduce them:
 
 ```bash
 python scripts/finetune_distilbert.py --quick   # 2-minute smoke test on 600 tweets; writes nothing
-python scripts/finetune_distilbert.py           # full run; overwrites results/distilbert/
+python scripts/finetune_distilbert.py --threads 6   # full run as reported; overwrites results/distilbert/
 ```
 
 then re-run the notebook. The script saves a checkpoint after every epoch in `.cache/distilbert_ckpt/`; if it is
 interrupted (sleep, power loss, Ctrl-C), running the same command again resumes from the last completed epoch and
 gives the same result as an uninterrupted run (`--restart` starts over). It fixes every random seed and uses
-deterministic algorithms, so a rerun on the same hardware and library versions reproduces the saved outputs; on a
-different CPU, floating-point differences may change a handful of DistilBERT predictions (and therefore the third
-decimal of its metrics). The classical models are exactly reproducible.
+deterministic algorithms, so a rerun on the same hardware, thread count (`--threads 6` was used for the reported
+run) and library versions reproduces the saved outputs. Both pretrained models are pinned to the Hugging Face
+revisions used (`src/sentiment/config.py`). On a different CPU, floating-point differences may change a handful of
+DistilBERT or sentence-embedding predictions (and therefore the third decimal of their metrics). The TF-IDF models
+are exactly reproducible.
 
 Useful settings: `N_JOBS=2 jupyter nbconvert ...` limits parallel cross-validation fits on machines with little
 memory (default: all cores).

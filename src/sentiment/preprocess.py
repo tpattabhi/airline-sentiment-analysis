@@ -13,7 +13,7 @@ Two levels:
   2. negation words (not, no, never, …) are **kept** when stop words are removed, although the standard
      NLTK English stop-word list contains them;
   3. optionally, each word that follows a negation, up to the next punctuation mark or "but", gets a
-     ``NOT_`` prefix (Das & Chen, 2001; Pang et al., 2002), so "not good" yields the feature
+     ``NOT_`` prefix (Pang et al., 2002, adapting Das & Chen), so "not good" yields the feature
      ``NOT_good`` instead of ``good``.
 
 Every step works on one tweet at a time and learns nothing from other tweets, so it cannot leak

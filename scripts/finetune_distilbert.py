@@ -47,7 +47,7 @@ from torch.utils.data import DataLoader
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from sentiment.config import LABEL_TO_ID, LABELS, RESULTS_DIR, SEED, TRANSFORMER_MODEL  # noqa: E402
+from sentiment.config import LABEL_TO_ID, LABELS, RESULTS_DIR, SEED, TRANSFORMER_MODEL, TRANSFORMER_REVISION  # noqa: E402
 from sentiment.data import load_analysis_data  # noqa: E402
 from sentiment.evaluate import classification_metrics  # noqa: E402
 from sentiment.preprocess import normalize  # noqa: E402
@@ -103,9 +103,9 @@ def train(args, train_texts, train_y, epochs, eval_sets=None, log_every=20, phas
     from transformers import (AutoModelForSequenceClassification, AutoTokenizer, DataCollatorWithPadding,
                               get_linear_schedule_with_warmup)
     set_seed(args.seed)
-    tokenizer = AutoTokenizer.from_pretrained(TRANSFORMER_MODEL)
+    tokenizer = AutoTokenizer.from_pretrained(TRANSFORMER_MODEL, revision=TRANSFORMER_REVISION)
     model = AutoModelForSequenceClassification.from_pretrained(
-        TRANSFORMER_MODEL, num_labels=len(LABELS), id2label=dict(enumerate(LABELS)), label2id=LABEL_TO_ID)
+        TRANSFORMER_MODEL, revision=TRANSFORMER_REVISION, num_labels=len(LABELS), id2label=dict(enumerate(LABELS)), label2id=LABEL_TO_ID)
     collator = DataCollatorWithPadding(tokenizer)
     train_loader = make_loader(encode(tokenizer, train_texts, args.max_length), train_y, args.batch_size,
                                True, args.seed, collator)

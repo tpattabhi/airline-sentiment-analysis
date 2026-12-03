@@ -33,7 +33,7 @@ Or download the ZIP from the Kaggle page in a browser and extract `Tweets.csv` h
 | `tweet_id` | Tweet identifier (some tweets appear more than once; see notebook Section 2) |
 | `text` | Tweet text (the model input) |
 | `airline_sentiment` | Label: negative / neutral / positive (the outcome) |
-| `airline_sentiment_confidence` | Annotator confidence in the label (0.33–1) |
+| `airline_sentiment_confidence` | Annotator confidence in the label (0.335–1) |
 | `negativereason` | Reason chosen for negative tweets (descriptive analysis only) |
 | `airline` | Airline the tweet is about. **Rows labeled "Delta" are tweets to @JetBlue** and are relabeled JetBlue in the analysis |
 | `tweet_created` | Timestamp (16–24 February 2015) |

@@ -24,3 +24,6 @@ LABEL_TO_ID = {label: i for i, label in enumerate(LABELS)}
 
 SENTENCE_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 TRANSFORMER_MODEL = "distilbert-base-uncased"
+# Hugging Face Hub commits used for the reported results (pinned so a rerun downloads the same weights).
+SENTENCE_REVISION = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+TRANSFORMER_REVISION = "12040accade4e8a0f71eabdb258fecc2e7e948be"

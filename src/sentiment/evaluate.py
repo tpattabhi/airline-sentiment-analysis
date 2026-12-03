@@ -2,7 +2,7 @@
 
 Macro-F1 (the unweighted mean of the three per-class F1 scores) is the primary metric because the classes
 are imbalanced (about 63% negative): accuracy and weighted F1 are dominated by the negative class, while
-macro-F1 gives neutral and positive tweets equal weight (Sokolova & Lapalme, 2009).
+macro-F1 gives neutral and positive tweets equal weight.
 """
 from __future__ import annotations
 

@@ -33,7 +33,7 @@
 #   by `scripts/finetune_distilbert.py`; its saved outputs are loaded in Section 6).
 #
 # **Running.** From the repository root: `jupyter nbconvert --to notebook --execute --inplace
-# notebooks/sentiment_analysis.ipynb` (about 15–25 minutes on a laptop CPU). Every number quoted in the
+# notebooks/sentiment_analysis.ipynb` (about 25 minutes on a laptop CPU). Every number quoted in the
 # paper is written to `results/results.json`; figures go to `figures/`.
 #
 # Sections:
@@ -379,7 +379,19 @@ cv_table.drop(columns="folds")
 # %%
 BEST_CLASSICAL = cv_table.loc[cv_table["mean"].idxmax(), "model"]
 print("Best classical model by CV:", BEST_CLASSICAL)
-RESULTS["cv"] = r4({"table": cv_table.to_dict("records"), "best_classical": BEST_CLASSICAL})
+# Best CV score per feature set for the two linear models (e.g. a word-only SVM, comparable with Naive Bayes).
+by_features = {}
+for name in ("Logistic regression", "Linear SVM"):
+    r = pd.DataFrame(searches[name].cv_results_)
+    r["feat"] = r.param_features.map(feature_name)
+    best_rows = r.loc[r.groupby("feat").mean_test_score.idxmax()]
+    by_features[name] = {f: {"mean": float(row.mean_test_score), "std": float(row.std_test_score),
+                             "C": float(row.param_clf__C), "class_weight": str(row.param_clf__class_weight)}
+                         for f, row in best_rows.set_index("feat").iterrows()}
+RESULTS["cv"] = r4({"table": cv_table.to_dict("records"), "best_classical": BEST_CLASSICAL,
+                    "best_by_feature_set": by_features,
+                    "note": "SDs are population SDs across the five folds (scikit-learn std_test_score)"})
+by_features
 
 # %% [markdown]
 # ## 6. Test-set evaluation
@@ -672,7 +684,17 @@ queue = pd.DataFrame([queue_at(t) for t in (0.3, 0.5, 0.7, 0.9)])
 hi_prec = [t for t, p in zip(thresholds, pr["precision"]) if p >= 0.95]
 queue_95 = queue_at(float(min(hi_prec))) if hi_prec else None
 top_reasons = df.negativereason.value_counts(normalize=True)
+# The same monitoring view for the best classical model, and the overall predicted negative share.
+shares_svm = (test.assign(true=y_test == "negative", pred=preds[BEST_CLASSICAL] == "negative")
+              .groupby("airline")[["true", "pred"]].mean()
+              .rename(columns={"true": "true_share", "pred": "pred_share"}).reset_index())
+overall_neg = {"labelled": float(np.mean(y_test == "negative")),
+               REC_MODEL: float(np.mean(preds[REC_MODEL] == "negative")),
+               BEST_CLASSICAL: float(np.mean(preds[BEST_CLASSICAL] == "negative"))}
 RESULTS["business"] = r4({"model": REC_MODEL, "shares": shares.to_dict("records"),
+                          "shares_best_classical": {"model": BEST_CLASSICAL, "shares": shares_svm.to_dict("records"),
+                                                    "max_abs_share_error": float((shares_svm.true_share - shares_svm.pred_share).abs().max())},
+                          "overall_negative_share": overall_neg,
                           "max_abs_share_error": float((shares.true_share - shares.pred_share).abs().max()),
                           "reasons_by_airline": reasons.to_dict("index"), "reason_shares": top_reasons.to_dict(),
                           "queue": queue.to_dict("records"), "queue_precision_95": queue_95})
@@ -694,4 +716,4 @@ ablation.to_csv(RESULTS_DIR / "preprocessing_ablation.csv", index=False)
 comparisons.to_csv(RESULTS_DIR / "model_comparisons.csv", index=False)
 pd.DataFrame({"tweet_id": test.tweet_id, "true": y_test, **{f"pred_{k}": v for k, v in preds.items()}}).to_csv(
     RESULTS_DIR / "test_predictions_all_models.csv", index=False)
-print(f"Saved results to {RESULTS_DIR}; total runtime {RESULTS['runtime_minutes']} minutes")
+print(f"Saved results to results/; total runtime {RESULTS['runtime_minutes']} minutes")

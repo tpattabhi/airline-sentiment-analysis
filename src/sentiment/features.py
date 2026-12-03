@@ -2,7 +2,7 @@
 
 TF-IDF (term frequency × inverse document frequency) gives each word or character sequence a weight that
 grows with how often it occurs in a tweet and shrinks with how many tweets contain it, so common words
-count for little and distinctive ones for more (Sparck Jones, 1972; Salton & Buckley, 1988). The
+count for little and distinctive ones for more (Sparck Jones, 1972). The
 vocabulary and the IDF weights are *learned* from the data, which is why every vectorizer below is
 built as a pipeline step and refit inside each cross-validation training fold.
 
@@ -20,7 +20,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.preprocessing import FunctionTransformer
 
-from .config import CACHE_DIR, SENTENCE_MODEL
+from .config import CACHE_DIR, SENTENCE_MODEL, SENTENCE_REVISION
 from .preprocess import TweetPreprocessor, normalize
 
 
@@ -99,7 +99,8 @@ class SentenceEmbedder(BaseEstimator, TransformerMixin):
         missing = sorted({t for t in texts if t not in self._memory})
         if missing:
             from sentence_transformers import SentenceTransformer   # imported only when needed
-            model = SentenceTransformer(self.model_name, device="cpu")
+            model = SentenceTransformer(self.model_name, device="cpu",
+                                        revision=SENTENCE_REVISION if self.model_name == SENTENCE_MODEL else None)
             vecs = model.encode(missing, batch_size=self.batch_size, normalize_embeddings=True,
                                 show_progress_bar=False, convert_to_numpy=True)
             self._memory.update(zip(missing, vecs.astype(np.float32)))
