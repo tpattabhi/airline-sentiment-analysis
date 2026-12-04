@@ -65,8 +65,9 @@ gives the same result as an uninterrupted run (`--restart` starts over). It fixe
 deterministic algorithms, so a rerun on the same hardware, thread count (`--threads 6` was used for the reported
 run) and library versions reproduces the saved outputs. Both pretrained models are pinned to the Hugging Face
 revisions used (`src/sentiment/config.py`). On a different CPU, floating-point differences may change a handful of
-DistilBERT or sentence-embedding predictions (and therefore the third decimal of their metrics). The TF-IDF models
-are exactly reproducible.
+DistilBERT or sentence-embedding predictions (and therefore the third decimal of their metrics). A fresh install of
+this repository on the same laptop reproduced every test-set number exactly; nine cross-validation values differed in
+the fourth decimal (largest: sentence-embedding CV macro-F1 0.7506 vs 0.7511).
 
 Useful settings: `N_JOBS=2 jupyter nbconvert ...` limits parallel cross-validation fits on machines with little
 memory (default: all cores).
