@@ -10,6 +10,7 @@ Sentence embeddings come from a pretrained Sentence-BERT model (Reimers & Gurevy
 trained further here: it maps each tweet to a fixed 384-number vector without seeing our labels or
 other tweets, so it cannot leak. Vectors are cached on disk because encoding is the slow part.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -35,11 +36,17 @@ def word_tfidf(prep_params: dict | None = None, ngram_range=(1, 2), min_df: int 
     ``token_pattern=r"\\S+"`` keeps every token the preprocessor produced, including ``NOT_`` words,
     ``!``, ``?`` and emoticons, which scikit-learn's default pattern would drop.
     """
-    return Pipeline([
-        ("prep", TweetPreprocessor(**(prep_params or {}))),
-        ("tfidf", TfidfVectorizer(token_pattern=r"\S+", lowercase=False, ngram_range=ngram_range,
-                                  min_df=min_df, sublinear_tf=True)),
-    ])
+    return Pipeline(
+        [
+            ("prep", TweetPreprocessor(**(prep_params or {}))),
+            (
+                "tfidf",
+                TfidfVectorizer(
+                    token_pattern=r"\S+", lowercase=False, ngram_range=ngram_range, min_df=min_df, sublinear_tf=True
+                ),
+            ),
+        ]
+    )
 
 
 def char_tfidf(ngram_range=(2, 5), min_df: int = 2) -> Pipeline:
@@ -48,11 +55,17 @@ def char_tfidf(ngram_range=(2, 5), min_df: int = 2) -> Pipeline:
     Character n-grams are robust to misspellings, elongations and word forms ("delayed", "delays",
     "delayyy") and keep emoticons and punctuation runs such as "!!!".
     """
-    return Pipeline([
-        ("norm", FunctionTransformer(_normalize_lower)),
-        ("tfidf", TfidfVectorizer(analyzer="char_wb", ngram_range=ngram_range, min_df=min_df,
-                                  sublinear_tf=True, lowercase=False)),
-    ])
+    return Pipeline(
+        [
+            ("norm", FunctionTransformer(_normalize_lower)),
+            (
+                "tfidf",
+                TfidfVectorizer(
+                    analyzer="char_wb", ngram_range=ngram_range, min_df=min_df, sublinear_tf=True, lowercase=False
+                ),
+            ),
+        ]
+    )
 
 
 def union_tfidf(prep_params: dict | None = None) -> FeatureUnion:
@@ -98,11 +111,18 @@ class SentenceEmbedder(BaseEstimator, TransformerMixin):
         texts = [normalize(t) for t in X]
         missing = sorted({t for t in texts if t not in self._memory})
         if missing:
-            from sentence_transformers import SentenceTransformer   # imported only when needed
-            model = SentenceTransformer(self.model_name, device="cpu",
-                                        revision=SENTENCE_REVISION if self.model_name == SENTENCE_MODEL else None)
-            vecs = model.encode(missing, batch_size=self.batch_size, normalize_embeddings=True,
-                                show_progress_bar=False, convert_to_numpy=True)
+            from sentence_transformers import SentenceTransformer  # imported only when needed
+
+            model = SentenceTransformer(
+                self.model_name, device="cpu", revision=SENTENCE_REVISION if self.model_name == SENTENCE_MODEL else None
+            )
+            vecs = model.encode(
+                missing,
+                batch_size=self.batch_size,
+                normalize_embeddings=True,
+                show_progress_bar=False,
+                convert_to_numpy=True,
+            )
             self._memory.update(zip(missing, vecs.astype(np.float32)))
             self._save()
         return np.stack([self._memory[t] for t in texts])

@@ -15,6 +15,7 @@ What each classifier optimizes (Week 7):
 * DistilBERT (``scripts/finetune_distilbert.py``): minimizes cross-entropy over 66 million weights, a
   non-convex problem, with mini-batch AdamW; there is no guarantee of a global minimum.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -46,31 +47,37 @@ def model_grids(prep_params: dict | None = None) -> dict[str, tuple[Pipeline, li
     return {
         "Naive Bayes": (
             Pipeline([("features", word_tfidf(prep_params)), ("clf", ComplementNB())]),
-            [{"features__tfidf__ngram_range": [(1, 1), (1, 2)],
-              "clf": [MultinomialNB(), ComplementNB()],
-              "clf__alpha": [0.03, 0.1, 0.3, 1.0]}]),
+            [
+                {
+                    "features__tfidf__ngram_range": [(1, 1), (1, 2)],
+                    "clf": [MultinomialNB(), ComplementNB()],
+                    "clf__alpha": [0.03, 0.1, 0.3, 1.0],
+                }
+            ],
+        ),
         "Logistic regression": (
             Pipeline([("features", features["word"]), ("clf", logreg())]),
-            [{"features": list(features.values()),
-              "clf__C": [0.5, 1, 2, 4, 8, 16],
-              "clf__class_weight": balanced}]),
+            [{"features": list(features.values()), "clf__C": [0.5, 1, 2, 4, 8, 16], "clf__class_weight": balanced}],
+        ),
         "Linear SVM": (
             Pipeline([("features", features["word"]), ("clf", LinearSVC(random_state=SEED, max_iter=20000))]),
-            [{"features": list(features.values()),
-              "clf__C": [0.03, 0.1, 0.3, 1.0],
-              "clf__class_weight": balanced}]),
+            [{"features": list(features.values()), "clf__C": [0.03, 0.1, 0.3, 1.0], "clf__class_weight": balanced}],
+        ),
         "LSA + logistic regression": (
-            Pipeline([("features", word_tfidf(prep_params)),
-                      ("svd", TruncatedSVD(n_components=300, random_state=SEED)),
-                      ("norm", Normalizer()),
-                      ("clf", logreg())]),
-            [{"svd__n_components": [100, 300],
-              "clf__C": [1, 4, 16],
-              "clf__class_weight": balanced}]),
+            Pipeline(
+                [
+                    ("features", word_tfidf(prep_params)),
+                    ("svd", TruncatedSVD(n_components=300, random_state=SEED)),
+                    ("norm", Normalizer()),
+                    ("clf", logreg()),
+                ]
+            ),
+            [{"svd__n_components": [100, 300], "clf__C": [1, 4, 16], "clf__class_weight": balanced}],
+        ),
         "Sentence embeddings + logistic regression": (
             Pipeline([("features", SentenceEmbedder()), ("clf", logreg())]),
-            [{"clf__C": [0.1, 0.3, 1, 3, 10, 30],
-              "clf__class_weight": balanced}]),
+            [{"clf__C": [0.1, 0.3, 1, 3, 10, 30], "clf__class_weight": balanced}],
+        ),
     }
 
 

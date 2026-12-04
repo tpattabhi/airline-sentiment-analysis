@@ -9,6 +9,7 @@ are genuine, separate pieces of feedback and are kept. They are, however, placed
 the same cross-validation fold (``make_splits`` groups by normalized text), so a model is never tested
 on a text it saw word-for-word in training.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -39,8 +40,9 @@ def load_tweets(path: Path = DATA_PATH, check_hash: bool = True) -> pd.DataFrame
     if check_hash:
         digest = sha256(path)
         if digest != DATA_SHA256:
-            raise ValueError(f"{path} has SHA-256 {digest}, expected {DATA_SHA256}. "
-                             "Download the file again (see data/README.md).")
+            raise ValueError(
+                f"{path} has SHA-256 {digest}, expected {DATA_SHA256}. " "Download the file again (see data/README.md)."
+            )
     df = pd.read_csv(path)
     df["tweet_created"] = pd.to_datetime(df["tweet_created"].str.slice(0, 19))  # local time; offset dropped
     return df
@@ -62,8 +64,7 @@ def clean(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     n_labels = df.groupby("tweet_id")["airline_sentiment"].transform("nunique")
     conflicting = df[n_labels > 1]
     df = df[n_labels == 1]
-    df = df.sort_values(["tweet_id", "airline_sentiment_confidence", "row_number"],
-                        ascending=[True, False, True])
+    df = df.sort_values(["tweet_id", "airline_sentiment_confidence", "row_number"], ascending=[True, False, True])
     dup_mask = df.duplicated("tweet_id", keep="first")
     duplicates = df[dup_mask]
     df = df[~dup_mask].sort_values("row_number")
@@ -72,13 +73,22 @@ def clean(raw: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     df = df.drop(columns="row_number").reset_index(drop=True)
 
     accounting = pd.DataFrame(
-        [("Raw rows in Tweets.csv", len(raw), ""),
-         ("Removed: repeated tweet_id with conflicting sentiment labels", -len(conflicting),
-          f"{conflicting['tweet_id'].nunique()} tweets, all copies removed"),
-         ("Removed: repeated tweet_id with the same label (duplicate copy)", -len(duplicates),
-          "highest-confidence copy kept"),
-         ("Tweets analysed", len(df), "")],
-        columns=["step", "rows", "detail"])
+        [
+            ("Raw rows in Tweets.csv", len(raw), ""),
+            (
+                "Removed: repeated tweet_id with conflicting sentiment labels",
+                -len(conflicting),
+                f"{conflicting['tweet_id'].nunique()} tweets, all copies removed",
+            ),
+            (
+                "Removed: repeated tweet_id with the same label (duplicate copy)",
+                -len(duplicates),
+                "highest-confidence copy kept",
+            ),
+            ("Tweets analysed", len(df), ""),
+        ],
+        columns=["step", "rows", "detail"],
+    )
     assert len(raw) - len(conflicting) - len(duplicates) == len(df), "row accounting does not reconcile"
     return df, accounting
 
@@ -105,11 +115,14 @@ def describe(df: pd.DataFrame) -> dict:
 
 def text_groups(texts: pd.Series) -> np.ndarray:
     """Group id per tweet: identical texts (ignoring case, mentions, URLs and spacing) share a group."""
-    key = (texts.str.lower()
-                .str.replace(r"https?://\S+", "", regex=True)
-                .str.replace(r"@\w+", "", regex=True)
-                .str.replace(r"[^\w\s]", "", regex=True)
-                .str.split().str.join(" "))
+    key = (
+        texts.str.lower()
+        .str.replace(r"https?://\S+", "", regex=True)
+        .str.replace(r"@\w+", "", regex=True)
+        .str.replace(r"[^\w\s]", "", regex=True)
+        .str.split()
+        .str.join(" ")
+    )
     return pd.factorize(key)[0]
 
 

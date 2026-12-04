@@ -1,4 +1,5 @@
 """Unit tests for the text preprocessing (run with ``pytest``)."""
+
 from sentiment.preprocess import TweetPreprocessor, expand_contractions, normalize
 
 
@@ -18,7 +19,7 @@ def test_mentions_can_be_kept():
 
 def test_contractions_become_not():
     assert expand_contractions("I didn't and can't and won't") == "I did not and can not and will not"
-    assert expand_contractions("it isn’t") == "it is not"        # curly apostrophe
+    assert expand_contractions("it isn’t") == "it is not"  # curly apostrophe
 
 
 def test_negations_survive_stopword_removal():
@@ -29,8 +30,9 @@ def test_negations_survive_stopword_removal():
 
 def test_standard_stopword_list_drops_negation():
     # the brief's plain stop-word removal (NLTK list) deletes "not": the case the instructor warned about
-    toks = tokens("The service was not good", remove_stopwords=True, keep_negations=False,
-                  lemmatize=False, mark_negation=False)
+    toks = tokens(
+        "The service was not good", remove_stopwords=True, keep_negations=False, lemmatize=False, mark_negation=False
+    )
     assert "not" not in toks and "good" in toks
 
 

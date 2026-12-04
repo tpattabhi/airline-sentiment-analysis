@@ -21,6 +21,7 @@ information between training and test data. It still sits inside the scikit-lear
 the whole model is a single object. Results are cached per process because cross-validation transforms
 the same tweets many times.
 """
+
 from __future__ import annotations
 
 import html
@@ -43,17 +44,20 @@ NLTK_RESOURCES = {
     "averaged_perceptron_tagger_eng": "taggers/averaged_perceptron_tagger_eng",
 }
 
-NEGATIONS = frozenset({"not", "no", "never", "nor", "nothing", "nobody", "none", "neither",
-                       "nowhere", "cannot", "without"})
-SCOPE_END = frozenset(".,!?;:") | {"but", "...", "…"}       # tokens that close a negation scope
-KEEP_PUNCT = frozenset({"!", "?"})                           # punctuation kept as sentiment signals
+NEGATIONS = frozenset(
+    {"not", "no", "never", "nor", "nothing", "nobody", "none", "neither", "nowhere", "cannot", "without"}
+)
+SCOPE_END = frozenset(".,!?;:") | {"but", "...", "…"}  # tokens that close a negation scope
+KEEP_PUNCT = frozenset({"!", "?"})  # punctuation kept as sentiment signals
 
 URL_RE = re.compile(r"https?://\S+|www\.\S+")
 MENTION_RE = re.compile(r"@\w+")
-CONTRACTIONS = [(re.compile(r"\bwon['’]t\b", re.I), "will not"),
-                (re.compile(r"\bcan['’]t\b", re.I), "can not"),
-                (re.compile(r"\bain['’]t\b", re.I), "is not"),
-                (re.compile(r"n['’]t\b", re.I), " not")]
+CONTRACTIONS = [
+    (re.compile(r"\bwon['’]t\b", re.I), "will not"),
+    (re.compile(r"\bcan['’]t\b", re.I), "can not"),
+    (re.compile(r"\bain['’]t\b", re.I), "is not"),
+    (re.compile(r"n['’]t\b", re.I), " not"),
+]
 
 
 def ensure_nltk() -> None:
@@ -92,8 +96,12 @@ def _tools() -> dict:
     if not _TOOLS:
         ensure_nltk()
         stop = frozenset(stopwords.words("english"))
-        _TOOLS.update(tokenizer=TweetTokenizer(preserve_case=False, reduce_len=True),
-                      lemmatizer=WordNetLemmatizer(), stop_all=stop, stop_keep_neg=stop - NEGATIONS)
+        _TOOLS.update(
+            tokenizer=TweetTokenizer(preserve_case=False, reduce_len=True),
+            lemmatizer=WordNetLemmatizer(),
+            stop_all=stop,
+            stop_keep_neg=stop - NEGATIONS,
+        )
     return _TOOLS
 
 
@@ -118,10 +126,17 @@ class TweetPreprocessor(BaseEstimator, TransformerMixin):
     mark_negation : prefix words in a negation's scope with ``NOT_``.
     """
 
-    _cache: dict = {}          # shared within a process: (settings, text) -> cleaned text
+    _cache: dict = {}  # shared within a process: (settings, text) -> cleaned text
 
-    def __init__(self, mask_users: bool = True, remove_punct: bool = True, remove_stopwords: bool = True,
-                 keep_negations: bool = True, lemmatize: bool = True, mark_negation: bool = True):
+    def __init__(
+        self,
+        mask_users: bool = True,
+        remove_punct: bool = True,
+        remove_stopwords: bool = True,
+        keep_negations: bool = True,
+        lemmatize: bool = True,
+        mark_negation: bool = True,
+    ):
         self.mask_users = mask_users
         self.remove_punct = remove_punct
         self.remove_stopwords = remove_stopwords
@@ -129,7 +144,7 @@ class TweetPreprocessor(BaseEstimator, TransformerMixin):
         self.lemmatize = lemmatize
         self.mark_negation = mark_negation
 
-    def fit(self, X, y=None):          # nothing is learned from the data
+    def fit(self, X, y=None):  # nothing is learned from the data
         return self
 
     def transform(self, X):
@@ -147,7 +162,7 @@ class TweetPreprocessor(BaseEstimator, TransformerMixin):
         tools = _tools()
         text = expand_contractions(normalize(text, self.mask_users))
         toks = tools["tokenizer"].tokenize(text)
-        toks = [t[1:] if t.startswith("#") and len(t) > 1 else t for t in toks]   # #fail -> fail
+        toks = [t[1:] if t.startswith("#") and len(t) > 1 else t for t in toks]  # #fail -> fail
 
         if self.lemmatize:
             lemmatizer = tools["lemmatizer"]
@@ -168,8 +183,7 @@ class TweetPreprocessor(BaseEstimator, TransformerMixin):
             toks = marked
 
         if self.remove_punct:
-            toks = [t for t in toks
-                    if not _is_punct(t) or t in KEEP_PUNCT or EMOTICON_RE.fullmatch(t)]
+            toks = [t for t in toks if not _is_punct(t) or t in KEEP_PUNCT or EMOTICON_RE.fullmatch(t)]
 
         if self.remove_stopwords:
             stop = tools["stop_keep_neg"] if self.keep_negations else tools["stop_all"]
