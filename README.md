@@ -29,8 +29,20 @@ Neutral tweets are the hardest class for every model. All values: `results/resul
 
 ## Quick start (reproduce everything)
 
-Requirements: **Python 3.12**, about 3 GB of free disk space (PyTorch and two pretrained models), internet
-access on the first run (to download the pretrained models and NLTK word lists). No GPU is needed.
+Prerequisites: **git** and **Python 3.12** installed (`python3.12` on the PATH; the reported results were
+produced with Python 3.12.13), about 3 GB of free disk space (PyTorch and two pretrained models), and internet
+access on the first run (to download the packages, the pretrained models and NLTK word lists). No GPU is needed.
+
+**One step:** `setup.sh` creates the environment, installs the pinned packages, runs the tests and re-executes
+the notebook (about 30 minutes in total):
+
+```bash
+git clone https://github.com/tpattabhi/airline-sentiment-analysis.git
+cd airline-sentiment-analysis
+bash setup.sh                          # if python3.12 is not on the PATH: PYTHON=/path/to/python3.12 bash setup.sh
+```
+
+**Or step by step** (the same commands `setup.sh` runs):
 
 ```bash
 git clone https://github.com/tpattabhi/airline-sentiment-analysis.git
@@ -111,6 +123,7 @@ results/distilbert/               DistilBERT summary, training history and test 
 figures/                          PNG figures used in the paper
 tests/                            pytest unit tests
 requirements.txt                  direct dependencies (pinned); requirements-lock.txt: full environment
+setup.sh                          one-step setup and full rerun (venv, install, tests, notebook)
 ```
 
 `notebooks/sentiment_analysis.py` and the `.ipynb` are kept in sync with
