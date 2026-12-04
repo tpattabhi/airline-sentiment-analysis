@@ -23,12 +23,12 @@ echo "== 1/4 Creating .venv with $("$PYTHON" -c 'import platform; print(platform
 echo "== 2/4 Installing pinned packages (requirements.txt)"
 .venv/bin/python -m pip install -r requirements.txt
 
-echo "== 3/4 Running the unit tests (~3 min)"
+echo "== 3/4 Running the unit tests"
 .venv/bin/python -m pytest
 
-echo "== 4/4 Running the notebook from the beginning (~25 min)"
+echo "== 4/4 Running the notebook from the beginning"
 .venv/bin/jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 \
     notebooks/sentiment_analysis.ipynb
 
 echo "Done. Results: results/results.json and results/*.csv; figures: figures/."
-echo "Optional DistilBERT retrain (78-96 min): .venv/bin/python scripts/finetune_distilbert.py --threads 6, then run this script again."
+echo "Optional DistilBERT retrain (slow): .venv/bin/python scripts/finetune_distilbert.py --threads 6, then run this script again."

@@ -34,7 +34,7 @@ produced with Python 3.12.13), about 3 GB of free disk space (PyTorch and two pr
 access on the first run (to download the packages, the pretrained models and NLTK word lists). No GPU is needed.
 
 **One step:** `setup.sh` creates the environment, installs the pinned packages, runs the tests and re-executes
-the notebook (about 30 minutes in total):
+the notebook:
 
 ```bash
 git clone https://github.com/tpattabhi/airline-sentiment-analysis.git
@@ -52,9 +52,9 @@ python3.12 -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -r requirements.txt        # exact versions; requirements-lock.txt pins every dependency
 
-pytest                                 # 18 unit tests (preprocessing, leakage, metrics): ~3 min
+pytest                                 # 18 unit tests (preprocessing, leakage, metrics)
 
-# Main analysis: runs every step and rewrites results/ and figures/ (about 25 min on the laptop below)
+# Main analysis: runs every step and rewrites results/ and figures/
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/sentiment_analysis.ipynb
 ```
 
@@ -62,12 +62,12 @@ The notebook in the repository is already executed, so all outputs and figures c
 running anything.
 
 **Optional: retrain DistilBERT.** Everything in this project, including the transformer, was trained on a laptop
-CPU; no GPU is used or needed. Fine-tuning DistilBERT is the one slow step (78-96 minutes on the machine below, about 1.5-2 hours on a similar laptop),
+CPU; no GPU is used or needed. Fine-tuning DistilBERT is the one slow step,
 so it lives in a separate script and its outputs are saved in `results/distilbert/`; the notebook reads them, so the
 notebook runs without it. To reproduce them:
 
 ```bash
-python scripts/finetune_distilbert.py --quick   # 2-minute smoke test on 600 tweets; writes nothing
+python scripts/finetune_distilbert.py --quick   # quick smoke test on 600 tweets; writes nothing
 python scripts/finetune_distilbert.py --threads 6   # full run as reported; overwrites results/distilbert/
 ```
 
@@ -80,7 +80,7 @@ revisions used (`src/sentiment/config.py`). On a different CPU, floating-point d
 DistilBERT or sentence-embedding predictions (and therefore the third decimal of their metrics). A fresh install of
 this repository on the same laptop reproduced every test-set number exactly; nine cross-validation values differed in
 the fourth decimal (largest: sentence-embedding CV macro-F1 0.7506 vs 0.7511). Retraining DistilBERT in that fresh
-install (`--threads 6`, 78 minutes) gave identical predictions and probabilities for all 2,894 test tweets.
+install (`--threads 6`) gave identical predictions and probabilities for all 2,894 test tweets.
 
 Useful settings: `N_JOBS=2 jupyter nbconvert ...` limits parallel cross-validation fits on machines with little
 memory (default: all cores).
