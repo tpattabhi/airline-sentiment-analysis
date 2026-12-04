@@ -40,7 +40,7 @@ python3.12 -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -r requirements.txt        # exact versions; requirements-lock.txt pins every dependency
 
-pytest                                 # 18 unit tests (preprocessing, leakage, metrics): about 10 s
+pytest                                 # 18 unit tests (preprocessing, leakage, metrics): ~3 min
 
 # Main analysis: runs every step and rewrites results/ and figures/ (about 25 min on the laptop below)
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/sentiment_analysis.ipynb
