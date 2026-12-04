@@ -152,6 +152,9 @@ summary["distinct_text_groups"] = int(len(np.unique(text_groups(df.text))))
 summary["gold_reasons_raw"] = int(raw.negativereason_gold.notna().sum())
 summary["text_length_chars_range"] = [int(df.text.str.len().min()), int(df.text.str.len().max())]
 summary["confidence_min"] = float(df.airline_sentiment_confidence.min())
+# Negations written without an apostrophe ("dont", "cant") are not expanded or marked (a limitation in the paper).
+no_apos = r"\b(?:dont|cant|didnt|doesnt|isnt|wasnt|wont|wouldnt|couldnt|shouldnt|arent|werent|havent|hasnt|hadnt|aint)\b"
+summary["negations_without_apostrophe_raw"] = int(raw.text.str.contains(no_apos, case=False, regex=True).sum())
 # Repeated tweet_ids (rows involved, their airlines and dates) for the audit in Section 2.2 of the paper.
 rep_rows = raw[raw.tweet_id.duplicated(keep=False)]
 summary["repeated_id_rows"] = {"rows": int(len(rep_rows)), "airlines": rep_rows.airline.value_counts().to_dict(),

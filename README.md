@@ -50,7 +50,7 @@ The notebook in the repository is already executed, so all outputs and figures c
 running anything.
 
 **Optional: retrain DistilBERT.** Everything in this project, including the transformer, was trained on a laptop
-CPU; no GPU is used or needed. Fine-tuning DistilBERT is the one slow step (96 minutes on the machine below, about 1.5-2 hours on a similar laptop),
+CPU; no GPU is used or needed. Fine-tuning DistilBERT is the one slow step (78-96 minutes on the machine below, about 1.5-2 hours on a similar laptop),
 so it lives in a separate script and its outputs are saved in `results/distilbert/`; the notebook reads them, so the
 notebook runs without it. To reproduce them:
 
@@ -67,7 +67,8 @@ run) and library versions reproduces the saved outputs. Both pretrained models a
 revisions used (`src/sentiment/config.py`). On a different CPU, floating-point differences may change a handful of
 DistilBERT or sentence-embedding predictions (and therefore the third decimal of their metrics). A fresh install of
 this repository on the same laptop reproduced every test-set number exactly; nine cross-validation values differed in
-the fourth decimal (largest: sentence-embedding CV macro-F1 0.7506 vs 0.7511).
+the fourth decimal (largest: sentence-embedding CV macro-F1 0.7506 vs 0.7511). Retraining DistilBERT in that fresh
+install (`--threads 6`, 78 minutes) gave identical predictions and probabilities for all 2,894 test tweets.
 
 Useful settings: `N_JOBS=2 jupyter nbconvert ...` limits parallel cross-validation fits on machines with little
 memory (default: all cores).

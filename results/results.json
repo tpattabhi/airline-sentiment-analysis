@@ -83,6 +83,7 @@
    186
   ],
   "confidence_min": 0.335,
+  "negations_without_apostrophe_raw": 128,
   "repeated_id_rows": {
    "rows": 310,
    "airlines": {
@@ -428,7 +429,7 @@
   "embedding_dim": 384,
   "embedding_pca_var_2": 0.1326,
   "embedding_pca_var_50": 0.601,
-  "embedding_seconds_train": 0.1161
+  "embedding_seconds_train": 0.1331
  },
  "cv": {
   "table": [
@@ -453,8 +454,8 @@
      ]
     },
     "n_candidates": 16,
-    "search_seconds": 13.7366,
-    "refit_seconds": 0.5251
+    "search_seconds": 13.5801,
+    "refit_seconds": 0.5242
    },
    {
     "model": "Logistic regression",
@@ -474,8 +475,8 @@
      "features": "word+char"
     },
     "n_candidates": 36,
-    "search_seconds": 325.7329,
-    "refit_seconds": 6.6047
+    "search_seconds": 312.8658,
+    "refit_seconds": 6.0459
    },
    {
     "model": "Linear SVM",
@@ -495,8 +496,8 @@
      "features": "word+char"
     },
     "n_candidates": 24,
-    "search_seconds": 126.6456,
-    "refit_seconds": 3.3372
+    "search_seconds": 122.5348,
+    "refit_seconds": 2.9923
    },
    {
     "model": "LSA + logistic regression",
@@ -516,8 +517,8 @@
      "svd__n_components": 300
     },
     "n_candidates": 12,
-    "search_seconds": 91.0717,
-    "refit_seconds": 4.7163
+    "search_seconds": 87.8085,
+    "refit_seconds": 4.2962
    },
    {
     "model": "Sentence embeddings + logistic regression",
@@ -536,8 +537,8 @@
      "clf__class_weight": null
     },
     "n_candidates": 12,
-    "search_seconds": 13.3794,
-    "refit_seconds": 0.5203
+    "search_seconds": 14.2896,
+    "refit_seconds": 0.6947
    }
   ],
   "best_classical": "Linear SVM",
